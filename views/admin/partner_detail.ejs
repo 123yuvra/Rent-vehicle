@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= partner.business_name %> — Partner Details | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        /* ── Hero Banner ── */
+        .detail-hero {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            min-height: 220px;
+        }
+        .detail-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .detail-hero-inner {
+            position: relative;
+            z-index: 1;
+            padding: 40px 40px 80px;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 28px;
+            transition: color 0.2s;
+        }
+        .back-btn:hover { color: #fff; }
+
+        .hero-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+            margin-bottom: 16px;
+        }
+        .hero-name {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+        .hero-biz {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 16px;
+        }
+        .hero-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .hero-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .hb-pending  { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+        .hb-approved { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.35); }
+        .hb-rejected { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.35); }
+        .hero-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.82rem;
+        }
+        .hero-meta-item i { font-size: 0.75rem; }
+
+        /* ── Card Strip ── */
+        .stat-strip {
+            background: #fff;
+            border-radius: 0;
+            border-bottom: 1px solid #e8edf2;
+            padding: 0 40px;
+            display: flex;
+            gap: 0;
+        }
+        .stat-item {
+            padding: 20px 30px;
+            border-right: 1px solid #e8edf2;
+            text-align: center;
+            min-width: 130px;
+        }
+        .stat-item:first-child { padding-left: 0; }
+        .stat-val { font-size: 1.4rem; font-weight: 800; color: #1e293b; }
+        .stat-lbl { font-size: 0.72rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* ── Detail Content ── */
+        .detail-content {
+            padding: 36px 40px;
+            max-width: 1200px;
+        }
+
+        /* ── Section Card ── */
+        .section-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1.5px solid #e8edf2;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .section-header {
+            padding: 18px 24px;
+            border-bottom: 1.5px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        .si-blue   { background: #eff6ff; color: #3b82f6; }
+        .si-purple { background: #faf5ff; color: #a855f7; }
+        .si-green  { background: #f0fdf4; color: #22c55e; }
+        .si-amber  { background: #fffbeb; color: #f59e0b; }
+        .si-red    { background: #fef2f2; color: #ef4444; }
+        .si-indigo { background: #eef2ff; color: #6366f1; }
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .section-body { padding: 24px; }
+
+        /* ── Info Fields ── */
+        .info-field label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .info-field p {
+            font-size: 0.9rem;
+            color: #1e293b;
+            font-weight: 500;
+            margin: 0;
+        }
+        .info-field .mono { font-family: 'Courier New', monospace; font-size: 0.85rem; }
+
+        /* ── Document Grid ── */
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        .doc-card {
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.18s;
+            border: 1.5px solid;
+        }
+        .doc-card.available {
+            background: #f0f7ff;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+        .doc-card.available:hover {
+            background: #dbeafe;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.15);
+        }
+        .doc-card.missing {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+            cursor: default;
+        }
+        .doc-card-icon { font-size: 1.4rem; margin-bottom: 6px; display: block; }
+        .doc-card-label { font-size: 0.72rem; font-weight: 600; }
+        .doc-card-sub { font-size: 0.65rem; margin-top: 2px; opacity: 0.7; }
+
+        /* ── Remarks Box ── */
+        .remarks-box {
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #991b1b;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        /* ── Action Bar ── */
+        .action-bar {
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            border-top: 1.5px solid #e8edf2;
+            padding: 16px 40px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+            z-index: 100;
+        }
+        .btn-approve {
+            padding: 10px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-approve:hover { background: linear-gradient(135deg, #059669, #047857); transform: translateY(-1px); }
+        .btn-reject {
+            padding: 10px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #f87171, #dc2626);
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-reject:hover { background: linear-gradient(135deg, #dc2626, #b91c1c); transform: translateY(-1px); }
+        .status-resolved-bar {
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1.5px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+        }
+        .status-resolved-bar.approved { background: #f0fdf4; border-color: #bbf7d0; color: #065f46; }
+        .status-resolved-bar.rejected { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+        /* ── Timeline ── */
+        .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #c7d2fe;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+        .timeline-dot.active { background: #6366f1; }
+        .timeline-dot.approved { background: #10b981; }
+        .timeline-dot.rejected { background: #ef4444; }
+
+        /* ── Divider ── */
+        .info-divider { border-top: 1px solid #f1f5f9; margin: 20px 0; }
+
+        /* Fix hero banner colors */
+        .detail-hero.approved { background: linear-gradient(135deg, #014737 0%, #065f46 50%, #047857 100%); }
+        .detail-hero.rejected { background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 50%, #991b1b 100%); }
+
+        /* ── Partner Vehicles Section ── */
+        .vehicles-section {
+            padding: 0 40px 36px;
+        }
+        .vehicles-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .vehicles-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .vehicles-section-title .section-icon { flex-shrink: 0; }
+        .vehicles-section-title h5 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+        .vehicles-count-badge {
+            background: #f1f5f9;
+            border: 1.5px solid #e2e8f0;
+            color: #64748b;
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .v-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .v-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1.5px solid #e8edf2;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .v-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+        }
+        .v-img-wrap {
+            position: relative;
+            height: 160px;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            overflow: hidden;
+        }
+        .v-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+        .v-img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: rgba(255,255,255,0.2);
+        }
+        .v-approval-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 3px 10px;
+            border-radius: 16px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .vab-approved { background: rgba(16,185,129,0.9); color: #fff; }
+        .vab-pending  { background: rgba(245,158,11,0.9); color: #fff; }
+        .vab-rejected { background: rgba(239,68,68,0.9);  color: #fff; }
+        .v-status-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 3px 10px;
+            border-radius: 16px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .vsb-available   { background: rgba(34,197,94,0.85);  color: #fff; }
+        .vsb-booked      { background: rgba(99,102,241,0.85); color: #fff; }
+        .vsb-maintenance { background: rgba(239,68,68,0.85);  color: #fff; }
+        .v-body {
+            padding: 16px 18px;
+        }
+        .v-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .v-meta {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .v-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .v-stat {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .v-stat-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .v-stat-lbl {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .v-price {
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .v-price strong { color: #1e293b; }
+        .v-code {
+            font-size: 0.68rem;
+            font-family: monospace;
+            background: #f1f5f9;
+            border-radius: 5px;
+            padding: 2px 6px;
+            color: #64748b;
+        }
+        .v-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        .v-empty i { font-size: 2.5rem; opacity: 0.25; display: block; margin-bottom: 12px; }
+        .v-empty p { font-size: 0.9rem; margin: 0; }
+    </style>
+</head>
+<body class="bg-light">
+
+    <%- include('../partials/admin-sidebar') %>
+
+    <main class="admin-main" style="padding:0; overflow-y:auto;">
+
+        <!-- Hero Banner -->
+        <%
+            const initials = (partner.full_name || 'PA').split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
+            const statusClass = partner.status === 'approved' ? 'approved' : (partner.status === 'rejected' ? 'rejected' : '');
+            const hbClass = partner.status === 'approved' ? 'hb-approved' : (partner.status === 'rejected' ? 'hb-rejected' : 'hb-pending');
+            const docCount = [partner.identity_proof_file, partner.owner_photo, partner.address_proof_file, partner.business_address_proof_file, partner.partnership_deed, partner.incorporation_cert, partner.gst_reg].filter(Boolean).length;
+        %>
+        <div class="detail-hero <%= statusClass %>">
+            <div class="detail-hero-inner">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); color: white;" title="Toggle Sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="/admin/partners" class="back-btn mb-0">
+                        <i class="fas fa-arrow-left"></i> Back to Manage Partners
+                    </a>
+                </div>
+                <div class="hero-avatar"><%= initials %></div>
+                <div class="hero-name"><%= partner.full_name %></div>
+                <div class="hero-biz"><i class="fas fa-store me-1 opacity-60"></i><%= partner.business_name %></div>
+                <div class="hero-meta mb-3">
+                    <span class="hero-meta-item"><i class="fas fa-envelope"></i><%= partner.email %></span>
+                    <span class="hero-meta-item"><i class="fas fa-phone"></i><%= partner.phone %></span>
+                    <% if(partner.city) { %><span class="hero-meta-item"><i class="fas fa-map-marker-alt"></i><%= partner.city %></span><% } %>
+                    <span class="hero-meta-item"><i class="fas fa-calendar-alt"></i>Applied <%= new Date(partner.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) %></span>
+                    <span class="hero-meta-item"><i class="fas fa-hashtag"></i>App #<%= partner.id %></span>
+                </div>
+                <div class="hero-badges">
+                    <span class="hero-badge <%= hbClass %>">
+                        <i class="fas fa-circle me-1" style="font-size:0.45rem;vertical-align:middle;"></i>
+                        <%= partner.status.toUpperCase() %>
+                    </span>
+                    <% if(partner.business_type) { %>
+                    <span class="hero-badge" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);border:1px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-briefcase me-1"></i><%= partner.business_type %>
+                    </span>
+                    <% } %>
+                    <span class="hero-badge" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);border:1px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-folder me-1"></i><%= docCount %>/7 Docs
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Content -->
+        <div class="detail-content">
+            <div class="row g-4">
+
+                <!-- LEFT COLUMN -->
+                <div class="col-lg-7">
+
+                    <!-- Owner Information -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-blue"><i class="fas fa-user-tie"></i></div>
+                            <span class="section-title">Owner Information</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="row g-4">
+                                <div class="col-sm-6 info-field">
+                                    <label>Full Name</label>
+                                    <p><%= partner.full_name || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Email Address</label>
+                                    <p><%= partner.email || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Mobile Number</label>
+                                    <p><%= partner.phone || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>City</label>
+                                    <p><%= partner.city || '—' %></p>
+                                </div>
+                                <div class="col-12 info-field">
+                                    <label>Address</label>
+                                    <p><%= partner.address || '—' %></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Details -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-purple"><i class="fas fa-store"></i></div>
+                            <span class="section-title">Business Details</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="row g-4">
+                                <div class="col-sm-6 info-field">
+                                    <label>Business Name</label>
+                                    <p><%= partner.business_name || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Business Type</label>
+                                    <p><%= partner.business_type || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Number of Employees</label>
+                                    <p><%= partner.num_employees || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Business Address Proof Type</label>
+                                    <p><%= partner.business_address_proof_type || '—' %></p>
+                                </div>
+                                <% if(partner.nature_of_work) { %>
+                                <div class="col-12 info-field">
+                                    <label>Nature of Work</label>
+                                    <p style="line-height:1.6;color:#475569;"><%= partner.nature_of_work %></p>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identity & Proof Details -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-indigo"><i class="fas fa-id-card"></i></div>
+                            <span class="section-title">Identity & Proof Details</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="row g-4">
+                                <div class="col-sm-6 info-field">
+                                    <label>Identity Proof Type</label>
+                                    <p><%= partner.identity_proof_type || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Identity Proof Number</label>
+                                    <p class="mono"><%= partner.identity_proof_number || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Address Proof Type</label>
+                                    <p><%= partner.address_proof_type || '—' %></p>
+                                </div>
+                                <div class="col-sm-6 info-field">
+                                    <label>Business Proof Type</label>
+                                    <p><%= partner.business_address_proof_type || '—' %></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="col-lg-5">
+
+                    <!-- Uploaded Documents -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-green"><i class="fas fa-folder-open"></i></div>
+                            <span class="section-title">Uploaded Documents <span style="font-size:0.75rem;font-weight:600;color:#64748b;">(<%= docCount %>/7)</span></span>
+                        </div>
+                        <div class="section-body">
+                            <%
+                                const docs = [
+                                    { label: 'Identity Proof',       field: partner.identity_proof_file,          icon: 'fa-id-card',        sub: partner.identity_proof_type || '' },
+                                    { label: 'Address Proof',        field: partner.address_proof_file,           icon: 'fa-home',           sub: partner.address_proof_type || '' },
+                                    { label: 'Business Proof',       field: partner.business_address_proof_file,  icon: 'fa-building',       sub: '' },
+                                    { label: 'Owner Photo',          field: partner.owner_photo,                  icon: 'fa-user-circle',    sub: '' },
+                                    { label: 'Partnership Deed',     field: partner.partnership_deed,             icon: 'fa-file-signature', sub: '' },
+                                    { label: 'Incorporation Cert.',  field: partner.incorporation_cert,           icon: 'fa-certificate',    sub: '' },
+                                    { label: 'GST Registration',     field: partner.gst_reg,                      icon: 'fa-file-invoice',   sub: '' },
+                                ];
+                            %>
+                            <div class="doc-grid">
+                                <% docs.forEach(doc => { %>
+                                    <% if(doc.field) { %>
+                                        <a href="<%= doc.field %>" target="_blank" class="doc-card available">
+                                            <span class="doc-card-icon"><i class="fas <%= doc.icon %>"></i></span>
+                                            <div class="doc-card-label"><%= doc.label %></div>
+                                            <% if(doc.sub) { %><div class="doc-card-sub"><%= doc.sub %></div><% } %>
+                                            <div class="doc-card-sub" style="color:#3b82f6;margin-top:4px;"><i class="fas fa-eye me-1"></i>View</div>
+                                        </a>
+                                    <% } else { %>
+                                        <div class="doc-card missing">
+                                            <span class="doc-card-icon"><i class="fas fa-times-circle"></i></span>
+                                            <div class="doc-card-label"><%= doc.label %></div>
+                                            <div class="doc-card-sub">Not uploaded</div>
+                                        </div>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Account Details -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-amber"><i class="fas fa-university"></i></div>
+                            <span class="section-title">Bank Account Details</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="row g-4">
+                                <div class="col-6 info-field">
+                                    <label>Bank Name</label>
+                                    <p><%= partner.bank_name || '—' %></p>
+                                </div>
+                                <div class="col-6 info-field">
+                                    <label>Account Holder</label>
+                                    <p><%= partner.account_holder || '—' %></p>
+                                </div>
+                                <div class="col-6 info-field">
+                                    <label>Account Number</label>
+                                    <p class="mono"><%= partner.account_no ? '****' + String(partner.account_no).slice(-4) : '—' %></p>
+                                </div>
+                                <div class="col-6 info-field">
+                                    <label>IFSC Code</label>
+                                    <p class="mono"><%= partner.ifsc_code || '—' %></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Application Timeline -->
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-green"><i class="fas fa-clock"></i></div>
+                            <span class="section-title">Application Timeline</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="d-flex gap-3 mb-3">
+                                <div class="timeline-dot active mt-1"></div>
+                                <div>
+                                    <div style="font-size:0.85rem;font-weight:600;color:#1e293b;">Application Submitted</div>
+                                    <div style="font-size:0.75rem;color:#94a3b8;"><%= new Date(partner.created_at).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }) %></div>
+                                </div>
+                            </div>
+                            <% if(partner.status !== 'pending') { %>
+                            <div class="d-flex gap-3">
+                                <div class="timeline-dot active mt-1 <%= partner.status === 'approved' ? 'approved' : 'rejected' %>"></div>
+                                <div>
+                                    <div style="font-size:0.85rem;font-weight:600;color:#1e293b;">
+                                        Application <%= partner.status === 'approved' ? 'Approved' : 'Rejected' %>
+                                    </div>
+                                    <div style="font-size:0.75rem;color:#94a3b8;">Status updated by Admin</div>
+                                </div>
+                            </div>
+                            <% } else { %>
+                            <div class="d-flex gap-3">
+                                <div class="timeline-dot mt-1"></div>
+                                <div>
+                                    <div style="font-size:0.85rem;font-weight:500;color:#94a3b8;">Awaiting Admin Review</div>
+                                    <div style="font-size:0.75rem;color:#cbd5e1;">Pending decision</div>
+                                </div>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <!-- Admin Remarks (if any) -->
+                    <% if(partner.admin_remarks) { %>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon si-red"><i class="fas fa-comment-dots"></i></div>
+                            <span class="section-title">Admin Remarks</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="remarks-box">
+                                <i class="fas fa-quote-left me-1 opacity-40"></i>
+                                <%= partner.admin_remarks %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Partner Vehicles Section -->
+        <div class="vehicles-section">
+            <div class="vehicles-section-header">
+                <div class="vehicles-section-title">
+                    <div class="section-icon si-indigo"><i class="fas fa-car-side"></i></div>
+                    <h5>Partner Vehicles</h5>
+                    <span class="vehicles-count-badge"><%= vehicles.length %> vehicle<%= vehicles.length !== 1 ? 's' : '' %></span>
+                </div>
+                <a href="/admin/partner-vehicles" class="btn btn-sm btn-outline-secondary rounded-pill" style="font-size:0.78rem;">
+                    <i class="fas fa-external-link-alt me-1"></i>View All Partner Vehicles
+                </a>
+            </div>
+
+            <% if(vehicles && vehicles.length > 0) { %>
+            <div class="v-grid">
+                <% vehicles.forEach(v => {
+                    const approvalClass = v.approval_status === 'approved' ? 'vab-approved' : (v.approval_status === 'rejected' ? 'vab-rejected' : 'vab-pending');
+                    const statusClass   = v.status === 'available' ? 'vsb-available' : (v.status === 'booked' ? 'vsb-booked' : 'vsb-maintenance');
+                    const categoryIcon  = v.category === 'bike' ? 'fa-motorcycle' : (v.category === 'car' ? 'fa-car' : (v.category === 'scooter' ? 'fa-fa' : 'fa-bicycle'));
+                %>
+                <div class="v-card">
+                    <!-- Image -->
+                    <div class="v-img-wrap">
+                        <% if(v.image_url) { %>
+                            <img src="<%= v.image_url %>" alt="<%= v.name %>">
+                        <% } else { %>
+                            <div class="v-img-placeholder"><i class="fas <%= categoryIcon %>"></i></div>
+                        <% } %>
+                        <span class="v-status-badge <%= statusClass %>"><%= v.status %></span>
+                        <span class="v-approval-badge <%= approvalClass %>"><%= v.approval_status %></span>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="v-body">
+                        <div class="d-flex align-items-start justify-content-between mb-1">
+                            <div class="v-name" title="<%= v.name %>"><%= v.name %></div>
+                            <span class="v-code"><%= v.vehicle_code || '#'+v.id %></span>
+                        </div>
+                        <div class="v-meta">
+                            <i class="fas fa-tag me-1"></i><%= v.brand || '—' %>
+                            &nbsp;·&nbsp;
+                            <i class="fas fa-map-marker-alt me-1"></i><%= v.city || '—' %>
+                            &nbsp;·&nbsp;
+                            <i class="fas fa-layer-group me-1"></i><%= v.category %>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="v-stats">
+                            <div class="v-stat">
+                                <div class="v-stat-val"><%= v.total_bookings || 0 %></div>
+                                <div class="v-stat-lbl">Bookings</div>
+                            </div>
+                            <div class="v-stat">
+                                <div class="v-stat-val"><%= v.completed_bookings || 0 %></div>
+                                <div class="v-stat-lbl">Completed</div>
+                            </div>
+                            <div class="v-stat">
+                                <div class="v-stat-val" style="font-size:0.78rem;">₹<%= v.total_revenue ? Number(v.total_revenue).toLocaleString('en-IN', {maximumFractionDigits:0}) : '0' %></div>
+                                <div class="v-stat-lbl">Revenue</div>
+                            </div>
+                        </div>
+
+                        <!-- Price Row -->
+                        <div class="v-price">
+                            <span><i class="fas fa-rupee-sign me-1"></i><strong><%= Number(v.price_per_day).toLocaleString('en-IN') %></strong>/day</span>
+                            <% if(v.hourly_rate) { %>
+                            <span><strong>₹<%= Number(v.hourly_rate).toLocaleString('en-IN') %></strong>/hr</span>
+                            <% } %>
+                            <span style="font-size:0.7rem;color:#94a3b8;"><i class="fas fa-star me-1" style="color:#f59e0b;"></i><%= v.rating || '0.0' %></span>
+                        </div>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="section-card">
+                <div class="v-empty">
+                    <i class="fas fa-car-side"></i>
+                    <p>No vehicles added by this partner yet.</p>
+                </div>
+            </div>
+            <% } %>
+        </div>
+
+        <!-- Sticky Action Bar -->
+        <div class="action-bar">
+            <% if(partner.status === 'pending') { %>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Commission Rate (%)</label>
+                    <input type="number" name="commission_rate" class="form-control form-control-sm" value="<%= partner.commission_rate || 15 %>" step="0.01" min="0" max="100" form="approve-form">
+                </div>
+                <form action="/admin/partners/<%= partner.id %>/status" method="POST" id="approve-form" style="display:inline;">
+                    <input type="hidden" name="status" value="approved">
+                    <button type="submit" class="btn-approve">
+                        <i class="fas fa-check me-2"></i>Approve / Update Rate
+                    </button>
+                </form>
+                <form action="/admin/partners/<%= partner.id %>/status" method="POST" style="display:inline;" onsubmit="return promptRemarks(this)">
+                    <input type="hidden" name="status" value="rejected">
+                    <input type="hidden" name="remarks" id="detail-remarks">
+                    <button type="submit" class="btn-reject">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                </form>
+                <span style="font-size:0.8rem;color:#94a3b8;margin-left:auto;">Application #<%= partner.id %></span>
+            <% } else { %>
+                <div class="status-resolved-bar <%= partner.status %>">
+                    <i class="fas fa-<%= partner.status === 'approved' ? 'check-circle' : 'times-circle' %> me-2"></i>
+                    Application <%= partner.status.charAt(0).toUpperCase() + partner.status.slice(1) %>
+                </div>
+                <% if (partner.status === 'approved') { %>
+                    <div class="ms-3 d-flex align-items-center gap-2">
+                        <label class="small fw-bold text-muted">Rate:</label>
+                        <form action="/admin/partners/<%= partner.id %>/status" method="POST" class="d-flex gap-2">
+                            <input type="hidden" name="status" value="approved">
+                            <input type="number" name="commission_rate" class="form-control form-control-sm" style="width: 80px;" value="<%= partner.commission_rate %>" step="0.1">
+                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Update</button>
+                        </form>
+                    </div>
+                <% } %>
+                <% if(partner.status === 'rejected') { %>
+                <form action="/admin/partners/<%= partner.id %>/status" method="POST" style="display:inline;">
+                    <input type="hidden" name="status" value="approved">
+                    <button type="submit" class="btn-approve" style="font-size:0.8rem;padding:8px 18px;">
+                        <i class="fas fa-redo me-1"></i>Re-Approve
+                    </button>
+                </form>
+                <% } %>
+                <span style="font-size:0.8rem;color:#94a3b8;margin-left:auto;">Application #<%= partner.id %></span>
+            <% } %>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+    <script>
+        function promptRemarks(form) {
+            const reason = prompt('Please provide a reason for rejection (optional):');
+            const hiddenInput = document.getElementById('detail-remarks');
+            if (hiddenInput) hiddenInput.value = reason || '';
+            return true;
+        }
+    </script>
+</body>
+</html>

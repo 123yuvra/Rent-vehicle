@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - Rental Bike</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .dashboard-sidebar {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .dashboard-nav .nav-link {
+            padding: 15px 20px;
+            color: var(--text-dark);
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .dashboard-nav .nav-link:hover,
+        .dashboard-nav .nav-link.active {
+            background-color: var(--bg-light);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .dashboard-nav .nav-link i {
+            width: 25px;
+            color: var(--text-muted);
+        }
+
+        .dashboard-nav .nav-link.active i {
+            color: var(--primary-color);
+        }
+
+        .notification-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #dc3545;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light pt-5">
+    <!-- <%- include('../partials/header', { transparent: false, page: 'dashboard' }) %> -->
+    <%- include('../partials/header', { page: 'dashboard' }) %>
+
+
+        <!-- Main Content -->
+        <div class="container py-5 mt-5">
+
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-lg-3 mb-4">
+                    <div class="dashboard-sidebar sticky-top" style="top: 100px;">
+                        <div class="p-4 border-bottom text-center">
+                            <img src="https://ui-avatars.com/api/?name=<%= user.full_name %>&background=f39c12&color=fff"
+                                alt="User" class="rounded-circle mb-3" style="width: 80px;">
+                            <h5 class="fw-bold mb-1">
+                                <%= user.full_name %>
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                <%= user.email %>
+                            </p>
+                        </div>
+                        <div class="nav flex-column nav-pills dashboard-nav" id="v-pills-tab" role="tablist"
+                            aria-orientation="vertical">
+                            <button class="nav-link <%= activeTab === 'dashboard' ? 'active' : '' %> text-start rounded-0" id="v-pills-dashboard-tab"
+                                data-bs-toggle="pill" data-bs-target="#v-pills-dashboard" type="button" role="tab">
+                                <i class="fas fa-home"></i> Overview
+                            </button>
+                            <button class="nav-link <%= activeTab === 'notifications' ? 'active' : '' %> text-start rounded-0" id="v-pills-notifications-tab"
+                                data-bs-toggle="pill" data-bs-target="#v-pills-notifications" type="button" role="tab">
+                                <i class="fas fa-bell"></i> Notifications
+                                <span id="notification-tab-badge-slot">
+                                    <% if (unreadNotificationCount && unreadNotificationCount > 0) { %>
+                                        <span class="notification-dot ms-2" data-notification-badge role="status" aria-label="Unread notifications"></span>
+                                    <% } %>
+                                </span>
+                            </button>
+                            <button class="nav-link <%= activeTab === 'bookings' ? 'active' : '' %> text-start rounded-0" id="v-pills-bookings-tab"
+                                data-bs-toggle="pill" data-bs-target="#v-pills-bookings" type="button" role="tab">
+                                <i class="fas fa-calendar-check"></i> My Bookings
+                            </button>
+                            <button class="nav-link <%= activeTab === 'kyc' ? 'active' : '' %> text-start rounded-0" id="v-pills-kyc-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-kyc" type="button" role="tab">
+                                <i class="fas fa-id-card"></i> KYC Status
+                            </button>
+
+                            <button class="nav-link <%= activeTab === 'profile' ? 'active' : '' %> text-start rounded-0" id="v-pills-profile-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-profile" type="button" role="tab">
+                                <i class="fas fa-user-cog"></i> Edit Profile
+                            </button>
+
+                            <!-- Partnership Link -->
+                            <hr class="my-2 border-secondary opacity-25">
+                            <% if (user.isPartner) { %>
+                                <a href="/partner/dashboard" class="nav-link text-start rounded-0 text-primary-custom" style="text-decoration: none;">
+                                    <i class="fas fa-handshake"></i> Partner
+                                </a>
+                            <% } else { %>
+                                <a href="/become-partner" class="nav-link text-start rounded-0 text-primary-custom" style="text-decoration: none;">
+                                    <i class="fas fa-handshake"></i> Partner
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="col-lg-9">
+                    <div class="tab-content" id="v-pills-tabContent">
+
+                        <!-- Notifications Tab -->
+                        <div class="tab-pane fade <%= locals.activeTab === 'notifications' ? 'show active' : '' %>" id="v-pills-notifications" role="tabpanel">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                                <div>
+                                    <h3 class="fw-bold mb-1">Notifications</h3>
+                                    <p class="text-muted mb-0">Track booking updates, KYC decisions, and support replies in one place.</p>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" id="mark-all-notifications-read" <%= (locals.unreadNotificationCount || 0) > 0 ? '' : 'disabled' %>>
+                                    <i class="fas fa-check-double me-2"></i>Mark all as read
+                                </button>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded h-100">
+                                        <div class="card-body p-4">
+                                            <p class="text-muted small text-uppercase fw-bold mb-2">Total</p>
+                                            <h3 class="fw-bold mb-0"><%= (locals.notificationSummary || {}).total || 0 %></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded h-100">
+                                        <div class="card-body p-4">
+                                            <p class="text-muted small text-uppercase fw-bold mb-2">Unread</p>
+                                            <h3 class="fw-bold mb-0" data-unread-count><%= (locals.notificationSummary || {}).unread || 0 %></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded h-100">
+                                        <div class="card-body p-4">
+                                            <p class="text-muted small text-uppercase fw-bold mb-2">Action Needed</p>
+                                            <h3 class="fw-bold mb-0"><%= (locals.notificationSummary || {}).warning || 0 %></h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <% if (notifications && notifications.length > 0) { %>
+                                <div class="row g-3" id="notifications-list-container">
+                                    <% notifications.forEach(notification => {
+                                        const notificationTypeClass = notification.type === 'success'
+                                            ? 'success'
+                                            : (notification.type === 'danger' ? 'danger' : (notification.type === 'warning' ? 'warning text-dark' : 'info'));
+                                        const notificationLabel = notification.type ? `${notification.type.charAt(0).toUpperCase()}${notification.type.slice(1)}` : 'Info';
+                                        const notificationDate = notification.created_at ? new Date(notification.created_at).toLocaleString() : 'Unknown date';
+                                    %>
+                                        <div class="col-12">
+                                            <div class="card border-0 shadow-sm rounded notification-card <%= notification.is_read ? 'opacity-75' : '' %>" data-id="<%= notification.id %>" data-read="<%= notification.is_read ? 'true' : 'false' %>">
+                                                <div class="card-body p-4">
+                                                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                                        <div class="flex-grow-1">
+                                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                                                <% if (!notification.is_read) { %>
+                                                                    <span class="badge bg-primary">New</span>
+                                                                <% } %>
+                                                                <span class="badge bg-<%= notificationTypeClass %>"><%= notificationLabel %></span>
+                                                            </div>
+                                                            <h6 class="fw-bold mb-2"><%= notification.title %></h6>
+                                                            <p class="text-muted mb-2"><%= notification.message || 'No details available.' %></p>
+                                                            <small class="text-muted">
+                                                                <i class="fas fa-clock me-1"></i>
+                                                                <%= notificationDate %>
+                                                            </small>
+                                                        </div>
+                                                        <div class="d-flex flex-wrap gap-2">
+                                                            <button type="button"
+                                                                class="btn btn-outline-secondary btn-sm notification-toggle-read"
+                                                                data-read-target="<%= notification.is_read ? 'false' : 'true' %>">
+                                                                <%= notification.is_read ? 'Mark unread' : 'Mark read' %>
+                                                            </button>
+                                                            <% if (notification.link_url) { %>
+                                                                <a href="<%= notification.link_url %>" class="btn btn-primary btn-sm notification-open-link">
+                                                                    Open
+                                                                </a>
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="text-center py-5">
+                                    <div class="mb-4 text-muted">
+                                        <i class="fas fa-bell-slash fa-3x opacity-25"></i>
+                                    </div>
+                                    <h5 class="fw-bold">No notifications yet</h5>
+                                    <p class="text-muted">When bookings, KYC, or support updates happen, they will appear here.</p>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Overview Tab -->
+                        <div class="tab-pane fade <%= locals.activeTab === 'dashboard' ? 'show active' : '' %>" id="v-pills-dashboard" role="tabpanel">
+                            <h3 class="fw-bold mb-4">Dashboard Overview</h3>
+
+                            <div class="row g-4 mb-4">
+                                <div class="col-md-4">
+                                    <div
+                                        class="card border-0 shadow-sm rounded p-3 h-100 border-start border-primary border-4">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <p class="text-muted small mb-1 fw-bold text-uppercase">Total Rides</p>
+                                                <h3 class="fw-bold mb-0"><%= bookings.length %></h3>
+                                            </div>
+                                            <div class="bg-primary-custom bg-opacity-10 rounded p-2 text-primary-custom d-flex align-items-center justify-content-center"
+                                                style="width:40px; height:40px;">
+                                                <i class="fas fa-motorcycle"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div
+                                        class="card border-0 shadow-sm rounded p-3 h-100 border-start <%= user.kyc_status === 'verified' ? 'border-success' : (user.kyc_status === 'rejected' ? 'border-danger' : 'border-warning') %> border-4">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <p class="text-muted small mb-1 fw-bold text-uppercase">KYC Status</p>
+                                                <h3 class="fw-bold mb-0 <%= user.kyc_status === 'verified' ? 'text-success' : (user.kyc_status === 'rejected' ? 'text-danger' : 'text-warning') %>">
+                                                    <%= user.kyc_status.charAt(0).toUpperCase() + user.kyc_status.slice(1) %>
+                                                </h3>
+                                            </div>
+                                            <div class="bg-<%= user.kyc_status === 'verified' ? 'success' : (user.kyc_status === 'rejected' ? 'danger' : 'warning') %> bg-opacity-10 rounded p-2 text-<%= user.kyc_status === 'verified' ? 'success' : (user.kyc_status === 'rejected' ? 'danger' : 'warning') %> d-flex align-items-center justify-content-center"
+                                                style="width:40px; height:40px;">
+                                                <i class="fas fa-<%= user.kyc_status === 'verified' ? 'check-circle' : (user.kyc_status === 'rejected' ? 'times-circle' : 'id-card') %>"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div
+                                        class="card border-0 shadow-sm rounded p-3 h-100 border-start border-success border-4">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <p class="text-muted small mb-1 fw-bold text-uppercase">Wallet</p>
+                                                <h3 class="fw-bold mb-0 text-success">₹0</h3>
+                                            </div>
+                                            <div class="bg-success bg-opacity-10 rounded p-2 text-success d-flex align-items-center justify-content-center"
+                                                style="width:40px; height:40px;">
+                                                <i class="fas fa-wallet"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Active/Upcoming Ride -->
+                            <div class="card border-0 shadow-sm rounded mb-4 overflow-hidden">
+                                <div
+                                    class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Current Active Ride</h5>
+                                    <% if (activeBooking) { %>
+                                        <span class="badge <%= activeBooking.status === 'confirmed' ? 'bg-success' : 'bg-primary-custom' %>">
+                                            <%= activeBooking.status.toUpperCase() %>
+                                        </span>
+                                    <% } %>
+                                </div>
+                                <div class="card-body p-4">
+                                    <% if (activeBooking) { %>
+                                        <div class="row align-items-center">
+                                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                                <img src="<%= activeBooking.image_url %>"
+                                                    alt="Bike" class="img-fluid rounded" style="max-height: 120px;">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h5 class="fw-bold mb-1"><%= activeBooking.vehicle_name %></h5>
+                                                <p class="text-muted small mb-2"><i class="fas fa-calendar-alt me-1"></i>
+                                                    <%= new Date(activeBooking.pickup_date).toLocaleString() %> - <%= new Date(activeBooking.return_date).toLocaleString() %></p>
+                                                <% const apm = activeBooking.payment_method || 'pickup_cash'; const aps = activeBooking.payment_status || 'pending'; %>
+                                                <p class="small mb-2"><i class="fas fa-credit-card me-1 text-primary-custom"></i>
+                                                    <span class="text-muted">Payment:</span>
+                                                    <%= apm === 'upi' ? 'UPI' : apm === 'card' ? 'Card' : apm === 'netbanking' ? 'Net banking' : apm === 'pickup_cash' ? 'Cash at pickup' : apm === 'pickup_pos' ? 'Card / POS at pickup' : 'Pay at pickup' %>
+                                                    <span class="badge <%= aps === 'paid' ? 'bg-success' : (aps === 'pay_at_pickup' ? 'bg-info text-dark' : 'bg-secondary') %> ms-1"><%= aps === 'paid' ? 'Paid' : aps === 'pay_at_pickup' ? 'Due at pickup' : 'Pending' %></span>
+                                                </p>
+                                                <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt me-1"></i>
+                                                    Pickup: Main Hub, Tech Park</p>
+                                            </div>
+                                            <div class="col-md-3 text-md-end mt-3 mt-md-0 d-grid gap-2">
+                                                <button class="btn btn-outline-custom btn-sm"><i
+                                                        class="fas fa-location-arrow me-1"></i> Directions</button>
+                                                <button class="btn btn-danger btn-sm"><i class="fas fa-headset me-1"></i>
+                                                    Support</button>
+                                            </div>
+                                        </div>
+                                    <% } else { %>
+                                        <div class="text-center py-4">
+                                            <div class="mb-3 text-muted">
+                                                <i class="fas fa-motorcycle fa-3x opacity-25"></i>
+                                            </div>
+                                            <h6 class="fw-bold">No Active Rides</h6>
+                                            <p class="text-muted small mb-3">You don't have any ongoing or upcoming bookings at the moment.</p>
+                                            <a href="/vehicles" class="btn btn-primary-custom btn-sm">Explore Vehicles</a>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bookings Tab -->
+                        <div class="tab-pane fade <%= locals.activeTab === 'bookings' ? 'show active' : '' %>" id="v-pills-bookings" role="tabpanel">
+                            <h3 class="fw-bold mb-4">My Bookings</h3>
+                            <% if (query && query.rating) { %>
+                                <% if (query.rating === 'success') { %>
+                                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                        Your rating has been saved successfully.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.rating === 'invalid') { %>
+                                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                        Please choose a valid rating between 1 and 5 stars.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.rating === 'not_allowed') { %>
+                                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                        Ratings can only be submitted for completed bookings.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.rating === 'error') { %>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        We could not save your rating right now. Please try again.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } %>
+                            <% } %>
+
+                            <div class="card border-0 shadow-sm rounded">
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0" id="user-bookings-table">
+                                            <thead class="bg-light text-muted small text-uppercase">
+                                                <tr>
+                                                    <th class="ps-4">Booking ID</th>
+                                                    <th>Vehicle</th>
+                                                    <th>Duration</th>
+                                                    <th>Amount</th>
+                                                    <th>Payment</th>
+                                                    <th>Status</th>
+                                                    <th class="pe-4">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% if (bookings && bookings.length > 0) { %>
+                                                    <% bookings.forEach(booking => { %>
+                                                        <tr>
+                                                            <td class="ps-4">#<%= booking.booking_code || booking.id %></td>
+                                                            <td>
+                                                                <div class="d-flex align-items-center">
+                                                                    <img src="<%= booking.image_url %>" class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                                    <div>
+                                                                        <div class="fw-bold"><%= booking.vehicle_name %></div>
+                                                                        <div class="text-muted small"><%= booking.vehicle_brand %> | <%= booking.vehicle_category %></div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div class="small">
+                                                                    <%= new Date(booking.pickup_date).toLocaleDateString() %> - 
+                                                                    <%= new Date(booking.return_date).toLocaleDateString() %>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div class="fw-bold text-primary-custom">₹<%= booking.total_amount %></div>
+                                                                <div class="x-small text-muted">Base: ₹<%= booking.base_amount %></div>
+                                                                <div class="x-small text-muted">Tax: ₹<%= booking.tax_amount %></div>
+                                                                <% if (booking.addons) { %>
+                                                                    <div class="x-small text-info">Addons: <%= booking.addons %></div>
+                                                                <% } %>
+                                                            </td>
+                                                            <td>
+                                                                <% const upm = booking.payment_method || 'pickup_cash'; %>
+                                                                <div class="small fw-bold">
+                                                                    <%= upm === 'upi' ? 'UPI' : upm === 'card' ? 'Card' : upm === 'netbanking' ? 'Net banking' : upm === 'pickup_cash' ? 'Cash at pickup' : upm === 'pickup_pos' ? 'Card / POS at pickup' : 'Pay at pickup' %>
+                                                                </div>
+                                                                <% const ups = booking.payment_status || 'pending'; %>
+                                                                <span class="badge <%= ups === 'paid' ? 'bg-success' : (ups === 'pay_at_pickup' ? 'bg-info text-dark' : 'bg-secondary') %> mt-1">
+                                                                    <%= ups === 'paid' ? 'Paid' : ups === 'pay_at_pickup' ? 'Due at pickup' : 'Pending' %>
+                                                                </span>
+                                                                <% if (booking.payment_reference) { %>
+                                                                    <div class="x-small text-muted text-break mt-1" style="max-width: 140px;"><%= booking.payment_reference %></div>
+                                                                <% } %>
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge <%= booking.status === 'confirmed' ? 'bg-success' : (booking.status === 'pending' ? 'bg-warning text-dark' : (booking.status === 'completed' ? 'bg-secondary' : 'bg-danger')) %>">
+                                                                    <%= (booking.status || 'pending').toUpperCase() %>
+                                                                </span>
+                                                            </td>
+                                                            <td class="pe-4">
+                                                                <div class="d-flex flex-column gap-2">
+                                                                    <a href="/user/bookings/<%= booking.id %>" class="btn btn-sm btn-outline-primary" title="View Full Details">
+                                                                        <i class="fas fa-eye me-1"></i> Details
+                                                                    </a>
+                                                                    <a href="/booking/<%= booking.id %>/bill" class="btn btn-sm btn-outline-custom" title="View Bill">
+                                                                        <i class="fas fa-file-invoice me-1"></i> Bill
+                                                                    </a>
+                                                                    <% if (booking.status !== 'cancelled' && booking.status !== 'completed') { %>
+                                                                        <form action="/booking/<%= booking.id %>/cancel" method="POST" class="d-inline" data-loading data-loading-text="Cancelling...">
+                                                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Are you sure you want to cancel this booking?')"><i class="fas fa-times me-1"></i> Cancel</button>
+                                                                        </form>
+                                                                    <% } else if (booking.status === 'completed') { %>
+                                                                        <button type="button" class="btn btn-sm <%= booking.submitted_rating ? 'btn-outline-success' : 'btn-outline-primary' %> w-100" 
+                                                                                data-bs-toggle="modal" 
+                                                                                data-bs-target="#reviewModal" 
+                                                                                data-booking-id="<%= booking.id %>"
+                                                                                data-vehicle-name="<%= booking.vehicle_name %>"
+                                                                                data-rating="<%= booking.submitted_rating || '' %>"
+                                                                                data-review="<%= booking.submitted_review || '' %>">
+                                                                            <i class="fas fa-star me-1"></i> <%= booking.submitted_rating ? 'Edit Review' : 'Rate Ride' %>
+                                                                        </button>
+                                                                    <% } %>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    <% }) %>
+                                                <% } else { %>
+                                                    <tr>
+                                                        <td colspan="7" class="text-center py-4 text-muted">No bookings found.</td>
+                                                    </tr>
+                                                <% } %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KYC Tab -->
+                        <div class="tab-pane fade <%= locals.activeTab === 'kyc' ? 'show active' : '' %>" id="v-pills-kyc" role="tabpanel">
+                            <h3 class="fw-bold mb-4">KYC Status</h3>
+
+                            <!-- Status Messages -->
+                            <% if (typeof query !== 'undefined' && query.kyc) { %>
+                                <% if (query.kyc === 'uploaded') { %>
+                                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                        Documents uploaded successfully! You can now apply for verification.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.kyc === 'applied') { %>
+                                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                        KYC application submitted! Our team will review your documents shortly.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.kyc === 'missing') { %>
+                                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                        Please upload all required documents before applying.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } else if (query.kyc === 'error') { %>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        An error occurred. Please try again.
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                <% } %>
+                            <% } %>
+
+                            <div class="card border-0 shadow-sm rounded mb-4">
+                                <div class="card-body p-4 text-center">
+                                    <% if (user.kyc_status === 'verified') { %>
+                                        <div class="mb-4 d-inline-block bg-success bg-opacity-10 text-success p-4 rounded-circle">
+                                            <i class="fas fa-check-double fa-3x"></i>
+                                        </div>
+                                        <h4>KYC Verified Successfully</h4>
+                                        <p class="text-muted mb-4">Congratulations! Your identity has been verified. You can now book any vehicle without restrictions.</p>
+                                        <button class="btn btn-success" disabled><i class="fas fa-check-circle me-1"></i> Verified</button>
+                                    <% } else if (user.kyc_status === 'rejected') { %>
+                                        <div class="mb-4 d-inline-block bg-danger bg-opacity-10 text-danger p-4 rounded-circle">
+                                            <i class="fas fa-exclamation-triangle fa-3x"></i>
+                                        </div>
+                                        <h4>KYC Verification Rejected</h4>
+                                        <p class="text-muted mb-4">Unfortunately, your documents were rejected. Please upload new documents and apply again.</p>
+                                    <% } else if (user.kyc_status === 'pending') { %>
+                                        <div class="mb-4 d-inline-block bg-warning bg-opacity-10 text-warning p-4 rounded-circle">
+                                            <i class="fas fa-clock fa-3x"></i>
+                                        </div>
+                                        <h4>Your KYC is Pending Approval</h4>
+                                        <p class="text-muted mb-4">Our team is reviewing your uploaded documents. This usually takes 10-15 minutes during working hours.</p>
+                                        <button class="btn btn-primary-custom" disabled>Waiting for Verification</button>
+                                    <% } else { %>
+                                        <div class="mb-4 d-inline-block bg-info bg-opacity-10 text-info p-4 rounded-circle">
+                                            <i class="fas fa-upload fa-3x"></i>
+                                        </div>
+                                        <h4>Complete Your KYC Verification</h4>
+                                        <p class="text-muted mb-4">Upload your documents to get verified and unlock full access to our services.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <!-- Document Upload Section -->
+                            <% if (user.kyc_status === 'rejected' || !user.kyc_status || user.kyc_status === 'pending') { %>
+                            <div class="card border-0 shadow-sm rounded mb-4">
+                                <div class="card-header bg-white border-bottom">
+                                    <h5 class="fw-bold mb-0">Upload Documents</h5>
+                                    <small class="text-muted">Please upload clear, readable copies of your documents</small>
+                                </div>
+                                <div class="card-body p-4">
+                                    <form action="/user/upload-kyc" method="POST" enctype="multipart/form-data">
+                                        <div class="row g-4">
+                                            <div class="col-md-4">
+                                                <div class="text-center">
+                                                    <div class="mb-3">
+                                                        <i class="fas fa-id-card fa-2x text-primary-custom"></i>
+                                                    </div>
+                                                    <h6 class="fw-bold">Driving License (Front)</h6>
+                                                    <p class="text-muted small mb-3">Upload front side of your DL</p>
+                                                    <input type="file" name="dl_front" class="form-control" accept="image/*" <%= user.dl_front ? '' : 'required' %>>
+                                                    <% if (user.dl_front) { %>
+                                                        <small class="text-success">✓ Uploaded</small>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center">
+                                                    <div class="mb-3">
+                                                        <i class="fas fa-id-card fa-2x text-primary-custom"></i>
+                                                    </div>
+                                                    <h6 class="fw-bold">Driving License (Back)</h6>
+                                                    <p class="text-muted small mb-3">Upload back side of your DL</p>
+                                                    <input type="file" name="dl_back" class="form-control" accept="image/*" <%= user.dl_back ? '' : 'required' %>>
+                                                    <% if (user.dl_back) { %>
+                                                        <small class="text-success">✓ Uploaded</small>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="text-center">
+                                                    <div class="mb-3">
+                                                        <i class="fas fa-address-card fa-2x text-primary-custom"></i>
+                                                    </div>
+                                                    <h6 class="fw-bold">Aadhar Card</h6>
+                                                    <p class="text-muted small mb-3">Upload your Aadhar card</p>
+                                                    <input type="file" name="aadhar_card" class="form-control" accept="image/*" <%= user.aadhar_card ? '' : 'required' %>>
+                                                    <% if (user.aadhar_card) { %>
+                                                        <small class="text-success">✓ Uploaded</small>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-center mt-4">
+                                            <button type="submit" class="btn btn-primary-custom">
+                                                <i class="fas fa-upload me-2"></i> Upload Documents
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <% } %>
+
+                            <!-- Apply for Verification Button -->
+                            <% if ((user.dl_front && user.dl_back && user.aadhar_card) && (user.kyc_status === 'rejected' || !user.kyc_status)) { %>
+                            <div class="card border-0 shadow-sm rounded mb-4">
+                                <div class="card-body p-4 text-center">
+                                    <h5 class="fw-bold mb-3">Ready to Apply?</h5>
+                                    <p class="text-muted mb-4">All documents uploaded. Click below to submit for verification.</p>
+                                    <form action="/user/apply-kyc" method="POST">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i> Apply for KYC Verification
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <% } %>
+
+                            <!-- Uploaded Documents Section -->
+                            <% if (user.dl_front || user.dl_back || user.aadhar_card) { %>
+                            <div class="card border-0 shadow-sm rounded">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-3">Uploaded Documents</h5>
+                                    <div class="row g-3">
+                                        <% if (user.dl_front) { %>
+                                        <div class="col-sm-4">
+                                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                                <div class="text-truncate me-2">
+                                                    <i class="fas fa-file-image text-primary-custom me-2"></i>
+                                                    <span class="fw-bold small">DL Front</span>
+                                                </div>
+                                                <a href="<%= user.dl_front %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                        <% if (user.dl_back) { %>
+                                        <div class="col-sm-4">
+                                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                                <div class="text-truncate me-2">
+                                                    <i class="fas fa-file-image text-primary-custom me-2"></i>
+                                                    <span class="fw-bold small">DL Back</span>
+                                                </div>
+                                                <a href="<%= user.dl_back %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                        <% if (user.aadhar_card) { %>
+                                        <div class="col-sm-4">
+                                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                                <div class="text-truncate me-2">
+                                                    <i class="fas fa-file-image text-primary-custom me-2"></i>
+                                                    <span class="fw-bold small">Aadhar Card</span>
+                                                </div>
+                                                <a href="<%= user.aadhar_card %>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Profile Tab -->
+                        <div class="tab-pane fade <%= locals.activeTab === 'profile' ? 'show active' : '' %>" id="v-pills-profile" role="tabpanel">
+                            <h3 class="fw-bold mb-4">Profile Options</h3>
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-4">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                                        <i class="fas fa-user-edit fs-1 text-primary-custom"></i>
+                                    </div>
+                                    <h4>Edit Profile</h4>
+                                    <p class="text-muted">Update your personal information and contact details.</p>
+                                    <button class="btn btn-primary-custom" onclick="showEditForm()">Edit Now</button>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                                        <i class="fas fa-key fs-1 text-primary-custom"></i>
+                                    </div>
+                                    <h4>Change Password</h4>
+                                    <p class="text-muted">Secure your account by changing your password regularly.</p>
+                                    <a href="/change-password" class="btn btn-primary-custom">Change Now</a>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                                        <i class="fas fa-id-card fs-1 text-primary-custom"></i>
+                                    </div>
+                                    <h4>Manage KYC</h4>
+                                    <p class="text-muted">Upload and manage your KYC documents for verification.</p>
+                                    <button class="btn btn-primary-custom" onclick="document.querySelector('[data-bs-target=\'#v-pills-kyc\']').click()">Manage Now</button>
+                                </div>
+                            </div>
+                            <div id="edit-form" style="display: none;">
+                                <div class="card border-0 shadow-sm rounded">
+                                    <div class="card-body p-4">
+                                        <% if (typeof update_status !== 'undefined' && update_status) { %>
+                                            <% if (update_status === 'success') { %>
+                                                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                                    Profile updated successfully!
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                                </div>
+                                            <% } else if (update_status === 'error') { %>
+                                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                                    Error updating profile. Please try again.
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                                </div>
+                                            <% } %>
+                                        <% } %>
+                                        <form action="/user/update-profile" method="POST">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold">Full Name</label>
+                                                    <input type="text" name="full_name" class="form-control" value="<%= user.full_name %>" required>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold">Email Address</label>
+                                                    <input type="email" class="form-control" value="<%= user.email %>" readonly disabled>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small fw-bold">Phone Number</label>
+                                                    <input type="tel" name="phone" class="form-control" value="<%= user.phone %>" required>
+                                                </div>
+                                                <div class="col-12 mt-4">
+                                                    <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%- include('../partials/footer') %>
+
+        <!-- Review Modal -->
+        <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title fw-bold" id="reviewModalLabel">Rate Your Experience</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="reviewForm" action="" method="POST">
+                        <div class="modal-body p-4">
+                            <div class="text-center mb-4">
+                                <h6 class="text-muted small text-uppercase fw-bold mb-2">How was your ride on</h6>
+                                <h4 class="fw-bold text-dark mb-3" id="modalVehicleName">Vehicle Name</h4>
+                                <div class="star-rating-selector fs-2">
+                                    <% for(let i=1; i<=5; i++) { %>
+                                        <i class="far fa-star rating-star cursor-pointer text-warning" data-value="<%= i %>"></i>
+                                    <% } %>
+                                </div>
+                                <input type="hidden" name="rating" id="modalRatingInput" required>
+                                <p class="text-muted small mt-2" id="ratingText">Select a rating</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="review_text" class="form-label fw-bold small">Your Feedback (Optional)</label>
+                                <textarea class="form-control" name="review_text" id="modalReviewText" rows="4" placeholder="How was the vehicle condition? Was the partner helpful?"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-4 pt-0">
+                            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Review</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .cursor-pointer { cursor: pointer; }
+            .rating-star:hover { transform: scale(1.2); transition: 0.2s; }
+        </style>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="/assets/js/main.js"></script>
+        <script>
+            function showEditForm() {
+                document.getElementById('edit-form').style.display = 'block';
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const notificationCards = document.querySelectorAll('.notification-card');
+                const notificationTabButton = document.getElementById('v-pills-notifications-tab');
+                const notificationBadgeSlot = document.getElementById('notification-tab-badge-slot');
+                const markAllButton = document.getElementById('mark-all-notifications-read');
+                const notificationsTabInitiallyActive = JSON.parse('<%= (locals.activeTab === "notifications") ? "true" : "false" %>');
+                let currentUnreadTotal = Number(JSON.parse('<%= String(locals.unreadNotificationCount || 0).replace(/,/g, "") %>'));
+                let isMarkingAllRead = false;
+
+                // Listen for real-time notifications from footer.js
+                window.addEventListener('new-notification', function(e) {
+                    const data = e.detail;
+                    const container = document.getElementById('notifications-list-container');
+                    
+                    if (container) {
+                        const typeClass = data.type === 'success' ? 'success' : (data.type === 'danger' ? 'danger' : (data.type === 'warning' ? 'warning text-dark' : 'info'));
+                        const label = data.type ? data.type.charAt(0).toUpperCase() + data.type.slice(1) : 'Info';
+                        const date = new Date().toLocaleString();
+
+                        const html = `
+                            <div class="col-12 animate-in">
+                                <div class="card border-0 shadow-sm rounded notification-card" data-id="${data.id}" data-read="false">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                                    <span class="badge bg-primary">New</span>
+                                                    <span class="badge bg-${typeClass}">${label}</span>
+                                                </div>
+                                                <h6 class="fw-bold mb-2">${data.title}</h6>
+                                                <p class="text-muted mb-2">${data.message || 'No details available.'}</p>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    ${date}
+                                                </small>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm notification-toggle-read" data-read-target="true">
+                                                    Mark read
+                                                </button>
+                                                ${data.linkUrl ? `<a href="${data.linkUrl}" class="btn btn-primary btn-sm notification-open-link">Open</a>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('afterbegin', html);
+                        
+                        // Handle "No notifications yet" state
+                        const emptyState = document.querySelector('.fas.fa-bell-slash')?.closest('.text-center');
+                        if (emptyState) emptyState.remove();
+                    }
+                });
+
+                function setNotificationBadgeVisible(isVisible) {
+                    if (!notificationBadgeSlot) {
+                        return;
+                    }
+
+                    notificationBadgeSlot.innerHTML = isVisible
+                        ? '<span class="notification-dot ms-2" data-notification-badge role="status" aria-label="Unread notifications"></span>'
+                        : '';
+                }
+
+                function updateUnreadUi(unreadTotal) {
+                    currentUnreadTotal = Number(unreadTotal) || 0;
+
+                    document.querySelectorAll('[data-unread-count]').forEach((element) => {
+                        element.textContent = currentUnreadTotal;
+                    });
+
+                    if (!notificationTabButton || !notificationBadgeSlot) {
+                        return;
+                    }
+
+                    setNotificationBadgeVisible(currentUnreadTotal > 0);
+
+                    if (markAllButton) {
+                        markAllButton.disabled = currentUnreadTotal === 0;
+                    }
+                }
+
+                function syncNotificationCard(card, isRead) {
+                    card.setAttribute('data-read', isRead ? 'true' : 'false');
+                    card.classList.toggle('opacity-75', isRead);
+
+                    const toggleButton = card.querySelector('.notification-toggle-read');
+                    if (toggleButton) {
+                        toggleButton.setAttribute('data-read-target', isRead ? 'false' : 'true');
+                        toggleButton.textContent = isRead ? 'Mark unread' : 'Mark read';
+                    }
+
+                    const newBadge = card.querySelector('.bg-primary');
+                    if (newBadge) {
+                        newBadge.remove();
+                    }
+
+                    if (!isRead) {
+                        const badgeRow = card.querySelector('.d-flex.flex-wrap.align-items-center.gap-2.mb-2');
+                        if (badgeRow) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-primary';
+                            badge.textContent = 'New';
+                            badgeRow.prepend(badge);
+                        }
+                    }
+                }
+
+                async function updateNotification(card, shouldRead) {
+                    const notificationId = card.getAttribute('data-id');
+                    const response = await fetch(`/user/notification/${notificationId}/read`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            read: shouldRead
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to update notification');
+                    }
+
+                    const data = await response.json();
+                    syncNotificationCard(card, data.read);
+                    updateUnreadUi(data.unreadTotal);
+                    return data;
+                }
+
+                async function markAllNotificationsRead() {
+                    if (currentUnreadTotal === 0 || isMarkingAllRead) {
+                        return;
+                    }
+
+                    isMarkingAllRead = true;
+
+                    try {
+                        const response = await fetch('/user/notifications/read-all', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Failed to mark all notifications as read');
+                        }
+
+                        const data = await response.json();
+                        notificationCards.forEach((card) => syncNotificationCard(card, true));
+                        updateUnreadUi(data.unreadTotal);
+                        return data;
+                    } finally {
+                        isMarkingAllRead = false;
+                    }
+                }
+
+                // Function to activate tab based on URL parameter
+                function initTabFromUrl() {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const tabName = urlParams.get('tab');
+                    if (tabName) {
+                        const tabTriggerEl = document.querySelector(`#v-pills-${tabName}-tab`);
+                        if (tabTriggerEl) {
+                            const tab = new bootstrap.Tab(tabTriggerEl);
+                            tab.show();
+                            
+                            // For mobile/small screens, scroll to the tab content
+                            if (window.innerWidth < 992) {
+                                tabTriggerEl.scrollIntoView({ behavior: 'smooth' });
+                            }
+                        }
+                    }
+                }
+
+                notificationCards.forEach((card) => {
+                    card.addEventListener('click', async function(event) {
+                        if (event.target.closest('.notification-toggle-read') || event.target.closest('.notification-open-link')) {
+                            return;
+                        }
+
+                        if (this.getAttribute('data-read') === 'true') {
+                            return;
+                        }
+
+                        try {
+                            await updateNotification(this, true);
+                        } catch (error) {
+                            console.error('Error marking notification as read:', error);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.notification-toggle-read').forEach((button) => {
+                    button.addEventListener('click', async function(event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        const card = this.closest('.notification-card');
+                        const shouldRead = this.getAttribute('data-read-target') === 'true';
+
+                        try {
+                            await updateNotification(card, shouldRead);
+                        } catch (error) {
+                            console.error('Error toggling notification state:', error);
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.notification-open-link').forEach((link) => {
+                    link.addEventListener('click', async function(event) {
+                        const card = this.closest('.notification-card');
+                        const targetUrl = this.href;
+
+                        if (card && card.getAttribute('data-read') === 'false') {
+                            event.preventDefault();
+
+                            try {
+                                await updateNotification(card, true);
+                            } catch (error) {
+                                console.error('Error marking notification as read before redirect:', error);
+                            }
+
+                            window.location.href = targetUrl;
+                        }
+                    });
+                });
+
+                if (notificationTabButton) {
+                    notificationTabButton.addEventListener('click', function() {
+                        if (currentUnreadTotal > 0) {
+                            setNotificationBadgeVisible(false);
+                        }
+                    });
+
+                    notificationTabButton.addEventListener('shown.bs.tab', async function() {
+                        try {
+                            await markAllNotificationsRead();
+                        } catch (error) {
+                            setNotificationBadgeVisible(currentUnreadTotal > 0);
+                            console.error('Error clearing notification indicator:', error);
+                        }
+                    });
+                }
+
+                if (markAllButton) {
+                    markAllButton.addEventListener('click', async function() {
+                        try {
+                            await markAllNotificationsRead();
+                        } catch (error) {
+                            console.error('Error marking all notifications as read:', error);
+                        }
+                    });
+                }
+
+                // Initialize tab from URL on load
+                initTabFromUrl();
+
+                if (notificationsTabInitiallyActive) {
+                    updateUnreadUi(currentUnreadTotal);
+                }
+
+                // Review Modal Logic
+                const reviewModal = document.getElementById('reviewModal');
+                if (reviewModal) {
+                    const stars = reviewModal.querySelectorAll('.rating-star');
+                    const ratingInput = document.getElementById('modalRatingInput');
+                    const ratingText = document.getElementById('ratingText');
+                    const vehicleNameSpan = document.getElementById('modalVehicleName');
+                    const reviewForm = document.getElementById('reviewForm');
+                    const reviewTextarea = document.getElementById('modalReviewText');
+
+                    const ratingLabels = {
+                        1: 'Terrible',
+                        2: 'Poor',
+                        3: 'Average',
+                        4: 'Good',
+                        5: 'Excellent'
+                    };
+
+                    reviewModal.addEventListener('show.bs.modal', function (event) {
+                        const button = event.relatedTarget;
+                        const bookingId = button.getAttribute('data-booking-id');
+                        const vehicleName = button.getAttribute('data-vehicle-name');
+                        const currentRating = button.getAttribute('data-rating');
+                        const currentReview = button.getAttribute('data-review');
+
+                        reviewForm.action = `/booking/${bookingId}/rate`;
+                        vehicleNameSpan.textContent = vehicleName;
+                        reviewTextarea.value = currentReview || '';
+                        
+                        if (currentRating) {
+                            setRating(parseInt(currentRating));
+                        } else {
+                            resetRating();
+                        }
+                    });
+
+                    stars.forEach(star => {
+                        star.addEventListener('click', function() {
+                            const val = parseInt(this.getAttribute('data-value'));
+                            setRating(val);
+                        });
+
+                        star.addEventListener('mouseenter', function() {
+                            const val = parseInt(this.getAttribute('data-value'));
+                            highlightStars(val);
+                        });
+
+                        star.addEventListener('mouseleave', function() {
+                            const currentVal = parseInt(ratingInput.value) || 0;
+                            if (currentVal) {
+                                highlightStars(currentVal);
+                            } else {
+                                resetStars();
+                            }
+                        });
+                    });
+
+                    function setRating(val) {
+                        ratingInput.value = val;
+                        ratingText.textContent = ratingLabels[val];
+                        highlightStars(val);
+                    }
+
+                    function highlightStars(val) {
+                        stars.forEach((s, idx) => {
+                            if (idx < val) {
+                                s.classList.remove('far');
+                                s.classList.add('fas');
+                            } else {
+                                s.classList.remove('fas');
+                                s.classList.add('far');
+                            }
+                        });
+                    }
+
+                    function resetRating() {
+                        ratingInput.value = '';
+                        ratingText.textContent = 'Select a rating';
+                        resetStars();
+                    }
+
+                    function resetStars() {
+                        stars.forEach(s => {
+                            s.classList.remove('fas');
+                            s.classList.add('far');
+                        });
+                    }
+                }
+            });
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Details | My Account</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .details-card { border: none; border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(0,0,0,0.05); background: #fff; }
+        .booking-status-banner { border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; }
+        .status-confirmed { background: #ecfdf5; color: #059669; }
+        .status-pending { background: #fffbeb; color: #d97706; }
+        .status-cancelled { background: #fef2f2; color: #dc2626; }
+        .status-completed { background: #f8fafc; color: #475569; }
+        .info-label { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 0.25rem; }
+        .info-value { font-weight: 700; color: #1e293b; font-size: 1rem; }
+        .vehicle-hero-img { width: 100%; height: 250px; object-fit: cover; border-radius: 1rem; }
+    </style>
+</head>
+<body class="bg-light pt-5">
+    <%- include('../partials/header') %>
+
+    <div class="container my-5 pt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <a href="/user/dashboard?tab=bookings" class="text-decoration-none text-muted fw-bold">
+                        <i class="fas fa-arrow-left me-2"></i> Back to My Bookings
+                    </a>
+                    <a href="/booking/<%= booking.id %>/bill" class="btn btn-outline-primary rounded-pill px-4">
+                        <i class="fas fa-file-invoice me-2"></i> Download Bill
+                    </a>
+                </div>
+
+                <!-- Status Banner -->
+                <div class="booking-status-banner status-<%= booking.status %> shadow-sm">
+                    <div>
+                        <h4 class="fw-extrabold mb-1">Booking <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %></h4>
+                        <p class="mb-0 fw-medium">Order ID: #<%= booking.booking_code %></p>
+                    </div>
+                    <div class="text-end">
+                        <i class="fas fa-<%= booking.status === 'confirmed' ? 'check-circle' : (booking.status === 'pending' ? 'clock' : 'times-circle') %> fa-3x opacity-50"></i>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left: Vehicle & Summary -->
+                    <div class="col-md-7">
+                        <div class="card details-card p-4 mb-4">
+                            <h5 class="fw-bold mb-4">Ride Details</h5>
+                            <img src="<%= booking.vehicle_image %>" alt="" class="vehicle-hero-img mb-4">
+                            <h4 class="fw-extrabold mb-1"><%= booking.vehicle_name %></h4>
+                            <p class="text-muted mb-4"><%= booking.vehicle_brand %> | <%= booking.vehicle_category %></p>
+                            
+                            <div class="row g-4 border-top pt-4">
+                                <div class="col-6">
+                                    <div class="info-label">Pickup Date & Time</div>
+                                    <div class="info-value"><%= new Date(booking.pickup_date).toLocaleString() %></div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="info-label">Return Date & Time</div>
+                                    <div class="info-value"><%= new Date(booking.return_date).toLocaleString() %></div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="info-label">Addons</div>
+                                    <div class="info-value"><%= booking.addons || 'No addons requested' %></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Partner Info (if assigned) -->
+                        <% if (booking.partner_name) { %>
+                        <div class="card details-card p-4">
+                            <h5 class="fw-bold mb-4">Provider Details</h5>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle">
+                                    <i class="fas fa-id-card-alt fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1"><%= booking.partner_name %></h6>
+                                    <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt me-1"></i> <%= booking.partner_address %></p>
+                                </div>
+                            </div>
+                            <% if (booking.partner_status === 'accepted') { %>
+                                <div class="mt-4 pt-4 border-top d-flex gap-3">
+                                    <a href="tel:<%= booking.partner_phone %>" class="btn btn-light flex-grow-1 fw-bold rounded-pill">
+                                        <i class="fas fa-phone me-2 text-primary"></i> Call Provider
+                                    </a>
+                                    <a href="https://wa.me/<%= booking.partner_phone %>" target="_blank" class="btn btn-success flex-grow-1 fw-bold rounded-pill">
+                                        <i class="fab fa-whatsapp me-2"></i> WhatsApp
+                                    </a>
+                                </div>
+                            <% } else { %>
+                                <div class="alert alert-info mt-4 mb-0 border-0 rounded-4">
+                                    <small><i class="fas fa-info-circle me-1"></i> Provider contact details will be visible once they accept your booking.</small>
+                                </div>
+                            <% } %>
+                        </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Right: Pricing & Actions -->
+                    <div class="col-md-5">
+                        <div class="card details-card p-4 mb-4">
+                            <h5 class="fw-bold mb-4">Payment Summary</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted fw-medium">Base Price</span>
+                                <span class="fw-bold">₹<%= booking.base_amount %></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted fw-medium">Addons</span>
+                                <span class="fw-bold">₹<%= (booking.total_amount - booking.base_amount - booking.tax_amount).toFixed(2) %></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted fw-medium">Tax</span>
+                                <span class="fw-bold">₹<%= booking.tax_amount %></span>
+                            </div>
+                            <div class="d-flex justify-content-between border-top pt-3 mt-3">
+                                <span class="fw-extrabold fs-5">Total Amount</span>
+                                <span class="fw-extrabold fs-5 text-primary">₹<%= booking.total_amount %></span>
+                            </div>
+                            <div class="mt-4 bg-light p-3 rounded-4">
+                                <div class="info-label">Payment Mode</div>
+                                <div class="info-value"><%= booking.payment_method.toUpperCase() %></div>
+                                <div class="badge bg-<%= booking.payment_status === 'paid' ? 'success' : 'warning text-dark' %> mt-2"><%= booking.payment_status.toUpperCase() %></div>
+                            </div>
+                        </div>
+
+                        <% if (booking.status === 'pending' || booking.status === 'confirmed') { %>
+                        <div class="card border-0 bg-danger bg-opacity-10 p-4 rounded-4 text-center">
+                            <h6 class="fw-bold text-danger mb-2">Need to Cancel?</h6>
+                            <p class="small text-danger opacity-75 mb-3">Cancellation is possible until 24 hours before pickup.</p>
+                            <form action="/booking/<%= booking.id %>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                                <button type="submit" class="btn btn-danger w-100 rounded-pill fw-bold py-2">
+                                    <i class="fas fa-times me-2"></i> Cancel Booking
+                                </button>
+                            </form>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>

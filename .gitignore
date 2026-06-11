@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables (Crucial for security!)
+.env
+.env.local
+.env.production
+
+# AI IDE generated folders
+scratch/
+.gemini/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# User Uploads / Media (Prevent pushing large user files to Github)
+uploads/
+assets/uploads/
+assets/images/uploads/
+
+# Database dumps
+*.sql
+!schema.sql # (Keep schema.sql so others know the database structure)
+
+# IDE / Editor folders
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

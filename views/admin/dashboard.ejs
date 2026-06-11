@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Rental Bike</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+    <style>
+        /* Extra small spacing for SOS and other indicators */
+        .x-small { font-size: 0.75rem; }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Dashboard Overview</h2>
+                    <p class="text-muted mb-0">Welcome back, Admin. Here's what's happening today.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-3">
+                <button class="btn btn-white shadow-sm border-0"><i class="fas fa-download me-2"></i> Export
+                    Data</button>
+                <button class="btn btn-primary shadow-lg px-4">Generate Report</button>
+            </div>
+        </header>
+
+        <% if (stats.unreadMessages > 0) { %>
+            <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <strong><%= stats.unreadMessages %></strong> new support message<%= stats.unreadMessages === 1 ? '' : 's' %> waiting for review.
+                </div>
+                <a href="/admin/messages" class="btn btn-dark btn-sm">Open Inbox</a>
+            </div>
+        <% } %>
+
+        <!-- Quick Actions Grid -->
+        <div class="row g-3 mb-5">
+            <div class="col-6 col-md-3">
+                <a href="vehicles" class="text-decoration-none">
+                    <div class="card admin-stat-card p-3 bg-white text-center h-100">
+                        <div class="stat-icon bg-primary-light text-primary mx-auto mb-2"
+                            style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-car fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Rent Vehicles</h6>
+                        <small class="text-muted">Add & Edit Vehicles</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="bookings" class="text-decoration-none">
+                    <div class="card admin-stat-card p-3 bg-white text-center h-100">
+                        <div class="stat-icon bg-success-light text-success mx-auto mb-2"
+                            style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-calendar-check fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Bookings</h6>
+                        <small class="text-muted">Approve & Manage</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="users" class="text-decoration-none">
+                    <div class="card admin-stat-card p-3 bg-white text-center h-100">
+                        <div class="stat-icon bg-info-light text-info mx-auto mb-2"
+                            style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-users fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">User Base</h6>
+                        <small class="text-muted">Customer Management</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="reports" class="text-decoration-none">
+                    <div class="card admin-stat-card p-3 bg-white text-center h-100">
+                        <div class="stat-icon bg-warning-light text-warning mx-auto mb-2"
+                            style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-file-invoice-dollar fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Reports</h6>
+                        <small class="text-muted">Analytics & Insights</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="messages" class="text-decoration-none">
+                    <div class="card admin-stat-card p-3 bg-white text-center h-100">
+                        <div class="stat-icon bg-info-light text-info mx-auto mb-2"
+                            style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-envelope-open-text fa-lg"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Messages</h6>
+                        <small class="text-muted"><%= stats.unreadMessages %> unread in inbox</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Real-time User Activity -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <!-- Stats Grid -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card admin-stat-card p-4 bg-white">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon bg-primary-light text-primary">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-1">
+                                <%= stats.users %>
+                            </h3>
+                            <p class="text-muted small mb-0 font-weight-bold">Total Customers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card admin-stat-card p-4 bg-white">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon bg-success-light text-success">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-1">
+                                <%= stats.pendingBookings %>
+                            </h3>
+                            <p class="text-muted small mb-0 font-weight-bold">Pending Bookings</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card admin-stat-card p-4 bg-white">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon bg-warning-light text-warning">
+                                    <i class="fas fa-motorcycle"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-1">
+                                <%= stats.vehicles %>
+                            </h3>
+                            <p class="text-muted small mb-0 font-weight-bold">Rent Vehicles Size</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card admin-stat-card p-4 bg-white">
+                            <div class="d-flex justify-content-between mb-3">
+                                <div class="stat-icon bg-info-light text-info">
+                                    <i class="fas fa-rupee-sign"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-1">₹<%= stats.revenue.toLocaleString() %>
+                            </h3>
+                            <p class="text-muted small mb-0 font-weight-bold">Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                    <h6 class="fw-bold mb-3">Real-time User Activity</h6>
+                    <div id="userActivity" class="small">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="activity-dot bg-success me-2"></div>
+                            <span>Loading user activity...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Recent Activity Table -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white mt-5">
+            <div class="card-header bg-transparent border-0 p-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Recent Bookings</h5>
+                <a href="bookings" class="btn btn-light btn-sm px-3">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(recentBookings && recentBookings.length> 0) { %>
+                            <% recentBookings.forEach(booking=> { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://ui-avatars.com/api/?name=<%= booking.user_name %>&background=random"
+                                                class="rounded-circle me-3" width="35" height="35">
+                                            <div>
+                                                <p class="fw-bold mb-0">
+                                                    <%= booking.user_name %>
+                                                </p>
+                                                <p class="x-small text-muted mb-0">
+                                                    <%= booking.user_email %>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <%= booking.vehicle_name %>
+                                    </td>
+                                    <td class="fw-bold">₹<%= booking.total_amount %>
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge <%= booking.status === 'confirmed' ? 'bg-success-light text-success' : (booking.status === 'pending' ? 'bg-warning-light text-warning' : 'bg-secondary-light text-secondary') %> px-3 py-2 rounded-pill small">
+                                            <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/admin/bookings"
+                                            class="btn btn-light btn-sm rounded-pill px-3">Manage</a>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">No recent bookings.</td>
+                                        </tr>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const socket = io();
+            const activityContainer = document.getElementById('userActivity');
+
+            socket.on('connect', () => {
+                socket.emit('join_admin_room');
+                activityContainer.innerHTML = `
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="activity-dot bg-success me-2"></div>
+                        <span>Live connection established</span>
+                    </div>
+                `;
+            });
+
+            socket.on('new_notification', function(data) {
+                // Prepend new activity
+                const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const activityHtml = `
+                    <div class="activity-item mb-3 animate-in">
+                        <div class="d-flex align-items-center mb-1">
+                            <div class="activity-dot bg-primary me-2"></div>
+                            <span class="fw-bold small">${data.title}</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-3">${data.message}</p>
+                        <small class="text-muted ms-3" style="font-size: 0.7rem;">${now}</small>
+                    </div>
+                `;
+                
+                // If it's the first real activity, clear the "loading/connected" message
+                if (activityContainer.querySelector('span').textContent.includes('Live connection')) {
+                    activityContainer.innerHTML = activityHtml;
+                } else {
+                    activityContainer.insertAdjacentHTML('afterbegin', activityHtml);
+                }
+
+                // Keep only last 5 activities
+                if (activityContainer.children.length > 5) {
+                    activityContainer.removeChild(activityContainer.lastElementChild);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
+

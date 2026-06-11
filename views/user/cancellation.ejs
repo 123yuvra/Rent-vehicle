@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation Policy - Rental Bike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .page-header-banner {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8));
+            padding: 120px 0 80px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <%- include('../partials/header') %>
+
+        <section class="page-header-banner">
+            <div class="container">
+                <h1 class="display-5 fw-bold mb-3 text-white">Cancellation Policy</h1>
+                <p class="lead text-white-50 mx-auto" style="max-width: 700px;">Guidelines for cancellation, refunds, and schedule changes.</p>
+            </div>
+        </section>
+
+        <div class="container py-5 mt-3">
+            <div class="bg-white rounded shadow-sm p-4 p-md-5">
+                <h4 class="fw-bold mb-3">1. Free Cancellation Window</h4>
+                <p class="text-muted">Bookings cancelled within the free window shown during checkout are eligible for full refund, subject to verification.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">2. Late Cancellation</h4>
+                <p class="text-muted">If cancellation is requested after the free window, a cancellation fee may apply. The remaining balance is refunded as per platform rules.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">3. No-show and Early Return</h4>
+                <p class="text-muted">No-show bookings may be treated as cancelled with applicable charges. Early return does not guarantee partial refund unless explicitly stated.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">4. Refund Timeline</h4>
+                <p class="text-muted">Approved refunds are processed to the original payment method and can take several working days depending on your bank or payment provider.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">5. Support and Exceptions</h4>
+                <p class="text-muted mb-0">For emergency situations or disputes, contact support with your booking reference so our team can review your case.</p>
+            </div>
+        </div>
+
+        <%- include('../partials/footer') %>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="/assets/js/data.js"></script>
+            <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

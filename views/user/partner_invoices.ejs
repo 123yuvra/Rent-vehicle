@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Invoices | Partner Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .invoice-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+        }
+        .invoice-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important;
+        }
+        .badge-commission {
+            background-color: rgba(13, 202, 240, 0.1);
+            color: #0dcaf0;
+            border: 1px solid rgba(13, 202, 240, 0.2);
+        }
+        .badge-rental {
+            background-color: rgba(25, 135, 84, 0.1);
+            color: #198754;
+            border: 1px solid rgba(25, 135, 84, 0.2);
+        }
+        .table-container {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="bg-light pt-5">
+    <%- include('../partials/header') %>
+
+    <div class="container py-5 mt-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Financial Invoices</h2>
+                <p class="text-muted mb-0">Manage and track your commission and rental earnings.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/partner/dashboard" class="btn btn-outline-primary fw-bold px-4 rounded-pill">
+                    <i class="fas fa-home me-2"></i> Dashboard
+                </a>
+                <a href="/partner/invoices" class="btn btn-info fw-bold px-4 rounded-pill text-white">
+                    <i class="fas fa-file-invoice me-2"></i> Invoices
+                </a>
+                <a href="/partner/profile" class="btn btn-outline-secondary fw-bold px-4 rounded-pill">
+                    <i class="fas fa-user-cog me-2"></i> Profile
+                </a>
+            </div>
+        </div>
+
+        <% 
+            const totalInvoiced = invoices.reduce((sum, inv) => sum + parseFloat(inv.total_amount), 0);
+            const commissionCount = invoices.filter(inv => inv.type === 'commission').length;
+            const rentalCount = invoices.filter(inv => inv.type === 'rental').length;
+        %>
+
+        <!-- Summary Stats -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card invoice-card shadow-sm p-4 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
+                            <i class="fas fa-indian-rupee-sign fa-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted small fw-bold text-uppercase mb-1">Total Amount</p>
+                            <h3 class="fw-bold mb-0">₹<%= totalInvoiced.toLocaleString() %></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card invoice-card shadow-sm p-4 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
+                            <i class="fas fa-file-invoice-dollar fa-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted small fw-bold text-uppercase mb-1">Commission Invoices</p>
+                            <h3 class="fw-bold mb-0"><%= commissionCount %></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card invoice-card shadow-sm p-4 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+                            <i class="fas fa-motorcycle fa-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted small fw-bold text-uppercase mb-1">Rental Invoices</p>
+                            <h3 class="fw-bold mb-0"><%= rentalCount %></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="table-container shadow-sm">
+            <div class="card border-0">
+                <div class="card-header bg-white py-4 px-4 border-0">
+                    <h5 class="fw-bold mb-0">Detailed Records</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3 text-uppercase small fw-bold text-muted">Invoice Code</th>
+                                    <th class="py-3 text-uppercase small fw-bold text-muted">Booking</th>
+                                    <th class="py-3 text-uppercase small fw-bold text-muted">Type</th>
+                                    <th class="py-3 text-uppercase small fw-bold text-muted">Amount</th>
+                                    <th class="py-3 text-uppercase small fw-bold text-muted">Date</th>
+                                    <th class="text-end pe-4 py-3 text-uppercase small fw-bold text-muted">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (invoices && invoices.length > 0) { %>
+                                    <% invoices.forEach(inv => { %>
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-primary">#<%= inv.invoice_code %></div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">BK-<%= inv.booking_id %></span>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill <%= inv.type === 'commission' ? 'badge-commission' : 'badge-rental' %> px-3 py-2">
+                                                <%= inv.type.toUpperCase() %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">₹<%= parseFloat(inv.total_amount).toLocaleString() %></div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted small">
+                                                <i class="far fa-calendar-alt me-1"></i>
+                                                <%= new Date(inv.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                                            </div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a href="/partner/invoices/<%= inv.id %>" class="btn btn-sm btn-primary px-4 rounded-pill fw-bold">
+                                                View <i class="fas fa-chevron-right ms-1 small"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5">
+                                            <div class="py-4">
+                                                <i class="fas fa-file-invoice fa-4x mb-3 text-light"></i>
+                                                <h5 class="text-muted">No invoices found yet</h5>
+                                                <p class="text-muted small">Invoices will appear here once your bookings are completed.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

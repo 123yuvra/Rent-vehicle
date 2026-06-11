@@ -1,0 +1,340 @@
+<%- include('../partials/header') %>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<div class="container py-5 mt-4">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden invoice-wrapper" id="printableInvoice">
+        <!-- Accent Bar -->
+        <div class="invoice-accent"></div>
+        
+        <div class="card-body p-4 p-md-5 position-relative">
+            <% 
+                const sender = JSON.parse(invoice.sender_details);
+                const receiver = JSON.parse(invoice.receiver_details);
+            %>
+
+            <!-- Paid Stamp -->
+            <% if (invoice.status === 'paid' || invoice.status === 'generated') { %>
+                <div class="invoice-stamp <%= invoice.status === 'paid' ? 'stamp-paid' : 'stamp-generated' %>">
+                    <%= invoice.status.toUpperCase() %>
+                </div>
+            <% } %>
+
+            <div class="row align-items-start mb-5">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="invoice-logo-placeholder me-3">
+                            <i class="fas fa-motorcycle fa-2x text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="h3 fw-bold text-dark mb-0"><%= sender.name %></h2>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill small">Certified Partner</span>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0 small lh-base"><%= sender.address %></p>
+                    <p class="text-muted mb-0 small">Email: <%= sender.email %></p>
+                    <% if (sender.gstin) { %>
+                        <p class="mb-0 small fw-bold mt-2 text-dark">GSTIN: <span class="text-primary"><%= sender.gstin %></span></p>
+                    <% } %>
+                </div>
+                <div class="col-md-6 text-md-end mt-4 mt-md-0">
+                    <h1 class="invoice-title">Tax Invoice</h1>
+                    <div class="invoice-meta-item">
+                        <span class="label">Invoice No:</span>
+                        <span class="value">#<%= invoice.invoice_code %></span>
+                    </div>
+                    <div class="invoice-meta-item">
+                        <span class="label">Date:</span>
+                        <span class="value"><%= new Date(invoice.created_at).toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'}) %></span>
+                    </div>
+                    <div class="invoice-meta-item">
+                        <span class="label">Booking ID:</span>
+                        <span class="value text-primary fw-bold">#<%= booking.booking_code %></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-5 pt-4 border-top">
+                <div class="col-sm-6">
+                    <div class="billing-box">
+                        <p class="text-uppercase text-muted small fw-bold mb-3 tracking-wider">Bill To:</p>
+                        <h5 class="fw-bold mb-2 text-dark"><%= receiver.name %></h5>
+                        <p class="text-muted small mb-1"><i class="fas fa-map-marker-alt me-2"></i><%= receiver.address || 'Address Not Provided' %></p>
+                        <p class="text-muted small mb-0"><i class="fas fa-phone-alt me-2"></i><%= receiver.phone || 'N/A' %></p>
+                        <% if (receiver.gstin) { %>
+                            <div class="mt-3 p-2 bg-light rounded border-start border-primary border-4">
+                                <p class="mb-0 small fw-bold text-dark">GSTIN: <%= receiver.gstin %></p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+                <div class="col-sm-6 text-sm-end mt-4 mt-sm-0">
+                    <div class="billing-box">
+                        <p class="text-uppercase text-muted small fw-bold mb-3 tracking-wider">Vehicle Details:</p>
+                        <h5 class="fw-bold mb-2 text-dark"><%= booking.vehicle_name %></h5>
+                        <p class="text-muted small mb-1">Rental Period: <span class="text-dark fw-medium">1 Day</span></p>
+                        <p class="text-muted small mb-0">Status: <span class="badge bg-success-subtle text-success rounded-pill px-3"><%= invoice.status.toUpperCase() %></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-5">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Description</th>
+                            <th class="text-center">Quantity</th>
+                            <th class="text-end">Base Rate</th>
+                            <th class="text-end pe-4">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark"><%= invoice.type === 'commission' ? 'Platform Commission Fee' : 'Vehicle Rental Charges' %></div>
+                                <div class="text-muted small mt-1">Booking Ref: <%= booking.booking_code %></div>
+                            </td>
+                            <td class="text-center fw-medium">01</td>
+                            <td class="text-end fw-medium">₹<%= parseFloat(invoice.base_amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                            <td class="text-end pe-4 fw-bold text-dark">₹<%= parseFloat(invoice.base_amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row justify-content-end">
+                <div class="col-lg-5 col-md-6">
+                    <div class="summary-card shadow-sm border">
+                        <div class="summary-row">
+                            <span class="label">Subtotal Amount</span>
+                            <span class="value">₹<%= parseFloat(invoice.base_amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">Integrated GST (18%)</span>
+                            <span class="value">₹<%= parseFloat(invoice.tax_amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                        <div class="summary-row total">
+                            <span class="label">Grand Total</span>
+                            <span class="value">₹<%= parseFloat(invoice.total_amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) %></span>
+                        </div>
+                    </div>
+                    <div class="text-end mt-2">
+                        <p class="text-muted extra-small italic">Amount in words: <span class="text-capitalize"><%= invoice.total_amount %> Rupees Only</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-5 border-top footer-section">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold text-dark mb-2">Terms & Conditions:</h6>
+                        <ul class="list-unstyled extra-small text-muted lh-lg mb-0">
+                            <li>• This is a system generated tax invoice and doesn't require physical signature.</li>
+                            <li>• All disputes are subject to the jurisdiction of the local courts.</li>
+                            <li>• Please keep a copy of this invoice for your insurance and tax records.</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                        <div class="signature-box">
+                            <p class="mb-1 small fw-bold text-dark">Authorized Signatory</p>
+                            <div class="sig-line"></div>
+                            <p class="extra-small text-muted"><%= sender.name %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5 no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg hover-up me-3">
+            <i class="fas fa-print me-2"></i> Print or Save as PDF
+        </button>
+        <button onclick="history.back()" class="btn btn-outline-dark btn-lg px-5 py-3 rounded-pill shadow-sm hover-up">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+    :root {
+        --invoice-primary: #f39c12;
+        --invoice-dark: #2c3e50;
+        --invoice-bg: #f8f9fa;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background-color: #f0f2f5;
+    }
+
+    .invoice-wrapper {
+        background: #fff;
+        position: relative;
+    }
+
+    .invoice-accent {
+        height: 8px;
+        background: linear-gradient(90deg, var(--invoice-primary), #e67e22);
+    }
+
+    .invoice-logo-placeholder {
+        width: 60px;
+        height: 60px;
+        background: var(--invoice-primary);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+    }
+
+    .invoice-title {
+        font-weight: 700;
+        color: var(--invoice-dark);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.8;
+    }
+
+    .invoice-meta-item {
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .invoice-meta-item .label {
+        color: #6c757d;
+        font-weight: 600;
+        margin-right: 10px;
+    }
+
+    .invoice-meta-item .value {
+        color: var(--invoice-dark);
+        font-weight: 700;
+    }
+
+    .billing-box {
+        padding: 1.5rem;
+        background: #fafbfc;
+        border-radius: 12px;
+        height: 100%;
+    }
+
+    .tracking-wider { letter-spacing: 0.1em; }
+
+    .table-custom {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+    .table-custom thead th {
+        background: var(--invoice-dark);
+        color: #fff;
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+
+    .table-custom tbody tr {
+        background: #fff;
+        transition: transform 0.2s;
+    }
+
+    .table-custom tbody td {
+        padding: 1.5rem 1rem;
+        border-top: 1px solid #f1f1f1;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .summary-card {
+        background: #fff;
+        border-radius: 15px;
+        padding: 1.5rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .summary-row .label { color: #6c757d; font-weight: 500; }
+    .summary-row .value { color: var(--invoice-dark); font-weight: 700; }
+
+    .summary-row.total {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px dashed #eee;
+    }
+
+    .summary-row.total .label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--invoice-dark);
+    }
+
+    .summary-row.total .value {
+        font-size: 1.5rem;
+        color: var(--invoice-primary);
+    }
+
+    .invoice-stamp {
+        position: absolute;
+        top: 150px;
+        right: 100px;
+        padding: 10px 20px;
+        border: 4px solid;
+        border-radius: 10px;
+        font-weight: 900;
+        font-size: 1.5rem;
+        transform: rotate(-15deg);
+        opacity: 0.15;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .stamp-paid { border-color: #27ae60; color: #27ae60; }
+    .stamp-generated { border-color: #3498db; color: #3498db; }
+
+    .signature-box {
+        display: inline-block;
+        min-width: 200px;
+    }
+
+    .sig-line {
+        height: 1px;
+        background: #ccc;
+        margin: 40px 0 10px;
+    }
+
+    .hover-up {
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .hover-up:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .extra-small { font-size: 0.75rem; }
+
+    @media print {
+        .no-print { display: none !important; }
+        nav, footer { display: none !important; }
+        body { background: white !important; padding: 0 !important; }
+        .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        .card { border: none !important; box-shadow: none !important; }
+        .invoice-wrapper { padding: 0 !important; }
+        .invoice-accent { display: none; }
+        .summary-card { border: 1px solid #eee !important; box-shadow: none !important; }
+        .invoice-stamp { opacity: 0.1; }
+    }
+</style>
+
+<%- include('../partials/footer') %>

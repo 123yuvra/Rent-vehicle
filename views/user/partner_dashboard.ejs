@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="bg-light pt-5">
+  <%- include('../partials/header') %>
+
+  <div class="container my-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+      <h2 class="fw-bold m-0"><i class="fas fa-handshake text-primary me-2"></i> Partner Dashboard</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/partner/reports" class="btn btn-primary fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-chart-line"></i> Reports</a>
+        <a href="/partner/reviews" class="btn btn-warning fw-bold flex-grow-1 flex-md-grow-0 text-white"><i class="fas fa-star"></i> Reviews</a>
+        <a href="/partner/vehicles" class="btn btn-outline-primary fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-car"></i> Vehicles</a>
+        <a href="/partner/availability" class="btn btn-outline-danger fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-calendar-check"></i> Availability</a>
+        <a href="/partner/payouts" class="btn btn-outline-success fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-wallet"></i> Wallet</a>
+        <a href="/partner/invoices" class="btn btn-outline-info fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-file-invoice"></i> Invoices</a>
+        <a href="/partner/profile" class="btn btn-outline-secondary fw-bold flex-grow-1 flex-md-grow-0"><i class="fas fa-user-cog"></i> Profile</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4 g-3">
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+          <i class="fas fa-wallet fa-2x fa-md-3x text-success mb-2 mb-md-3"></i>
+          <h6 class="text-muted fw-bold small">Total Earnings</h6>
+          <h3 class="fw-bold mb-0 text-success">₹<%= stats.earnings %></h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+          <i class="fas fa-car-side fa-2x fa-md-3x text-primary mb-2 mb-md-3"></i>
+          <h6 class="text-muted fw-bold small">Vehicles</h6>
+          <h3 class="fw-bold mb-0 text-primary"><%= stats.vehicles %></h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+          <i class="fas fa-user-check fa-2x fa-md-3x text-info mb-2 mb-md-3"></i>
+          <h6 class="text-muted fw-bold small">Status</h6>
+          <h3 class="fw-bold mb-0 text-info text-capitalize small small-md-normal"><%= partner.status %></h3>
+          <small class="text-muted d-block mt-1">Commission: <%= partner.commission_rate %>%</small>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+          <i class="fas fa-hourglass-half fa-2x fa-md-3x text-warning mb-2 mb-md-3"></i>
+          <h6 class="text-muted fw-bold small">Pending</h6>
+          <h3 class="fw-bold mb-2 text-warning">₹<%= Math.round(stats.pendingPayout) %></h3>
+          <% if (stats.pendingPayout > 0) { %>
+            <form action="/partner/payouts/request" method="POST">
+              <button type="submit" class="btn btn-sm btn-outline-warning w-100 rounded-pill">Request Payout</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+          <i class="fas fa-check-circle fa-2x fa-md-3x text-success mb-2 mb-md-3"></i>
+          <h6 class="text-muted fw-bold small">Paid</h6>
+          <h3 class="fw-bold mb-0 text-success">₹<%= Math.round(stats.paidOut) %></h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+            <i class="fas fa-star fa-2x fa-md-3x text-warning mb-2 mb-md-3"></i>
+            <h6 class="text-muted fw-bold small">Fleet Rating</h6>
+            <h3 class="fw-bold mb-0 text-warning"><%= stats.fleetRating %> <small class="fs-6 text-muted">/ 5</small></h3>
+            <small class="text-muted d-block mt-1"><%= stats.totalReviews %> Reviews</small>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 text-center p-3 p-md-4 h-100">
+            <i class="fas fa-trophy fa-2x fa-md-3x text-primary mb-2 mb-md-3"></i>
+            <h6 class="text-muted fw-bold small">Top Vehicle</h6>
+            <h5 class="fw-bold mb-0 text-dark"><%= stats.mostBooked.name %></h5>
+            <small class="text-muted d-block mt-1"><%= stats.mostBooked.booking_count %> Bookings</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="card shadow-sm border-0 rounded-4">
+      <div class="card-header bg-white border-bottom-0 py-4">
+        <h4 class="mb-0 fw-bold">Recent Booking Requests</h4>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Booking ID</th>
+                <th>Vehicle</th>
+                <th>Customer Name</th>
+                <th>Dates</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (bookings.length === 0) { %>
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">No booking requests found.</td>
+                </tr>
+              <% } else { %>
+                <% bookings.forEach(b => { %>
+                  <tr>
+                    <td><strong><%= b.booking_code %></strong></td>
+                    <td><%= b.vehicle_name %></td>
+                    <td><%= b.user_name %></td>
+                    <td>
+                      <small class="text-muted d-block">Pickup: <%= new Date(b.pickup_date).toLocaleDateString() %></small>
+                      <small class="text-muted d-block">Return: <%= new Date(b.return_date).toLocaleDateString() %></small>
+                    </td>
+                    <td class="fw-bold text-success">₹<%= b.total_amount %></td>
+                    <td>
+                      <div class="d-flex gap-2">
+                        <a href="/partner/bookings/<%= b.id %>" class="btn btn-sm btn-outline-primary fw-bold px-3 py-2 rounded-3" title="View Detailed Info">
+                          <i class="fas fa-eye"></i> Details
+                        </a>
+                        <% if (b.partner_status === 'pending') { %>
+                          <form action="/partner/bookings/<%= b.id %>/accept" method="POST" data-loading data-loading-text="Accepting...">
+                            <button class="btn btn-sm btn-success fw-bold px-3 py-2 rounded-3"><i class="fas fa-check"></i> Accept</button>
+                          </form>
+                          <form action="/partner/bookings/<%= b.id %>/reject" method="POST" data-loading data-loading-text="Rejecting...">
+                            <button class="btn btn-sm btn-danger fw-bold px-3 py-2 rounded-3"><i class="fas fa-times"></i> Reject</button>
+                          </form>
+                        <% } else { %>
+                          <span class="badge bg-<%= b.partner_status === 'accepted' ? 'success' : 'danger' %> p-2 d-flex align-items-center"><i class="fas fa-<%= b.partner_status === 'accepted' ? 'check' : 'times' %> me-1"></i> <%= b.partner_status.toUpperCase() %></span>
+                        <% } %>
+                      </div>
+                    </td>
+
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

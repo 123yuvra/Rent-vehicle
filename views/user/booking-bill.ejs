@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Bill - <%= booking.booking_code || booking.id %></title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f39c12;
+            --secondary-color: #2c3e50;
+            --accent-color: #27ae60;
+            --bg-light: #f8f9fa;
+            --text-dark: #333333;
+            --text-muted: #6c757d;
+            --white: #ffffff;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 40px 0;
+        }
+
+        .invoice-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .invoice-header {
+            background-color: var(--secondary-color);
+            color: var(--white);
+            padding: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .invoice-title {
+            text-align: right;
+        }
+
+        .invoice-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .invoice-body {
+            padding: 40px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .info-box h6 {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-box p {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .vehicle-details {
+            background-color: #fcfcfc;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .vehicle-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .table-custom {
+            margin-bottom: 40px;
+        }
+
+        .table-custom th {
+            background-color: #f8f9fa;
+            border-top: none;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 15px;
+        }
+
+        .table-custom td {
+            padding: 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+        }
+
+        .amount-summary {
+            margin-left: auto;
+            max-width: 300px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid var(--secondary-color);
+            margin-top: 10px;
+            padding-top: 20px;
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--secondary-color);
+        }
+
+        .invoice-footer {
+            padding: 30px 40px;
+            background-color: #fcfcfc;
+            border-top: 1px solid #eee;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .no-print {
+            max-width: 850px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .invoice-container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-paid { background-color: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .status-pending { background-color: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .status-cancelled { background-color: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--white);
+            font-weight: 600;
+        }
+        .btn-primary-custom:hover {
+            background-color: #e67e22;
+            border-color: #e67e22;
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <a href="/user/dashboard?tab=bookings" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+        <button class="btn btn-primary-custom" onclick="window.print()">
+            <i class="fas fa-print me-2"></i> Print Bill
+        </button>
+    </div>
+
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="invoice-header">
+            <div class="brand">
+                <a href="/" class="brand-logo text-decoration-none">
+                    <i class="fas fa-motorcycle"></i>
+                    <%= settings.app_name %>
+                </a>
+                <p class="mb-0 mt-1 small opacity-75">Your Trusted Rental Partner</p>
+            </div>
+            <div class="invoice-title">
+                <h1>Invoice</h1>
+                <p class="mb-0 opacity-75">#<%= booking.booking_code || booking.id %></p>
+            </div>
+        </div>
+
+        <div class="invoice-body">
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <div class="info-box">
+                    <h6>Billed To</h6>
+                    <p class="fs-5 mb-1"><%= booking.user_name %></p>
+                    <p class="text-muted small fw-normal mb-0"><%= booking.user_email %></p>
+                    <p class="text-muted small fw-normal mb-0"><%= booking.user_phone %></p>
+                </div>
+                <div class="info-box text-md-end">
+                    <h6>Booking Details</h6>
+                    <p class="mb-1"><span class="text-muted fw-normal">Date:</span> <%= new Date(booking.created_at).toLocaleDateString() %></p>
+                    <p class="mb-1"><span class="text-muted fw-normal">Status:</span> 
+                        <span class="status-badge <%= (booking.status === 'confirmed' || booking.status === 'completed') ? 'status-paid' : (booking.status === 'cancelled' ? 'status-cancelled' : 'status-pending') %>">
+                            <%= (booking.status || 'pending').toUpperCase() %>
+                        </span>
+                    </p>
+                    <p class="mb-0"><span class="text-muted fw-normal">Payment:</span> <%= (booking.payment_method || 'Pay at Pickup').replace(/_/g, ' ').toUpperCase() %></p>
+                </div>
+            </div>
+
+            <!-- Vehicle Context -->
+            <div class="vehicle-details">
+                <img src="<%= booking.vehicle_image %>" alt="<%= booking.vehicle_name %>" class="vehicle-img">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1"><%= booking.vehicle_name %></h5>
+                    <p class="text-muted mb-2 small">
+                        <%= booking.vehicle_brand %> | <%= booking.vehicle_category %> | CODE: <%= booking.vehicle_code %>
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-white text-dark border fw-normal py-2 px-3">
+                             <i class="fas fa-calendar-alt me-1 text-primary"></i> Pickup: <%= new Date(booking.pickup_date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) %>
+                        </span>
+                        <span class="badge bg-white text-dark border fw-normal py-2 px-3">
+                             <i class="fas fa-calendar-check me-1 text-primary"></i> Return: <%= new Date(booking.return_date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Breakdown -->
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-center">Rate</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong>Vehicle Rental</strong><br>
+                                <small class="text-muted">Base rental charges for selected duration</small>
+                            </td>
+                            <td class="text-center">₹<%= booking.base_amount %></td>
+                            <td class="text-end">₹<%= booking.base_amount %></td>
+                        </tr>
+                        <% if (booking.addons && booking.addons_amount > 0) { %>
+                        <tr>
+                            <td>
+                                <strong>Add-ons</strong><br>
+                                <small class="text-muted"><%= booking.addons %></small>
+                            </td>
+                            <td class="text-center">-</td>
+                            <td class="text-end">₹<%= booking.addons_amount %></td>
+                        </tr>
+                        <% } %>
+                        <tr>
+                            <td>
+                                <strong>Tax & Fees</strong><br>
+                                <small class="text-muted">GST and Processing Fees</small>
+                            </td>
+                            <td class="text-center">-</td>
+                            <td class="text-end">₹<%= booking.tax_amount %></td>
+                        </tr>
+                        <% if (booking.refundable_deposit > 0) { %>
+                        <tr>
+                            <td>
+                                <strong>Refundable Deposit</strong><br>
+                                <small class="text-muted">Refunded upon safe return of vehicle</small>
+                            </td>
+                            <td class="text-center">-</td>
+                            <td class="text-end">₹<%= booking.refundable_deposit %></td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Totals -->
+            <div class="amount-summary">
+                <div class="summary-row">
+                    <span class="text-muted">Rental Subtotal</span>
+                    <span class="fw-bold">₹<%= (parseFloat(booking.base_amount) + parseFloat(booking.addons_amount || 0)).toFixed(2) %></span>
+                </div>
+                <div class="summary-row">
+                    <span class="text-muted">Tax Amount</span>
+                    <span class="fw-bold">₹<%= booking.tax_amount %></span>
+                </div>
+                <% if (booking.refundable_deposit > 0) { %>
+                <div class="summary-row">
+                    <span class="text-muted">Refundable Deposit</span>
+                    <span class="fw-bold">₹<%= booking.refundable_deposit %></span>
+                </div>
+                <% } %>
+                <div class="summary-row total">
+                    <span>Grand Total</span>
+                    <span>₹<%= booking.total_amount %></span>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top">
+                <h6 class="fw-bold mb-3">Important Notes:</h6>
+                <ul class="text-muted small ps-3">
+                    <li class="mb-1">Please carry a valid original driving license and Aadhar card at the time of pickup.</li>
+                    <li class="mb-1">Fuel is not included in the rental price. Please return the vehicle with the same fuel level as provided.</li>
+                    <li class="mb-1">For any queries or support, please contact us at <strong><%= settings.support_email %></strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="invoice-footer">
+            <p class="mb-1">Flat 10% off on your next booking! Use code: <strong>RIDEAGAIN</strong></p>
+            <p class="mb-0 small">This is a digitally generated invoice. No signature required.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Messages | Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+
+<body class="bg-light">
+
+    <%- include('../partials/admin-sidebar') %>
+
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Support Messages</h2>
+                    <p class="text-muted mb-0">Read incoming customer messages and reply back through user notifications.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted small text-uppercase fw-bold mb-2">Total Messages</p>
+                                <h3 class="fw-bold mb-0"><%= summary.total %></h3>
+                            </div>
+                            <div class="stat-icon bg-primary-light text-primary">
+                                <i class="fas fa-inbox"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted small text-uppercase fw-bold mb-2">Unread</p>
+                                <h3 class="fw-bold mb-0" data-unread-count><%= summary.unread %></h3>
+                            </div>
+                            <div class="stat-icon bg-warning-light text-warning">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted small text-uppercase fw-bold mb-2">Replied</p>
+                                <h3 class="fw-bold mb-0"><%= summary.replied %></h3>
+                            </div>
+                            <div class="stat-icon bg-success-light text-success">
+                                <i class="fas fa-reply"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <% if (status === 'replied') { %>
+            <div class="alert alert-success border-0 shadow-sm">
+                Reply sent successfully. The user can now see it in their notifications.
+            </div>
+        <% } else if (status === 'empty-reply') { %>
+            <div class="alert alert-warning border-0 shadow-sm">
+                Please write a reply before submitting.
+            </div>
+        <% } else if (status === 'not-found') { %>
+            <div class="alert alert-danger border-0 shadow-sm">
+                That message could not be found anymore.
+            </div>
+        <% } else if (status === 'error') { %>
+            <div class="alert alert-danger border-0 shadow-sm">
+                Something went wrong while sending the reply. Please try again.
+            </div>
+        <% } %>
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-header bg-transparent border-0 p-4">
+                <h5 class="fw-bold mb-0">Inbox</h5>
+            </div>
+
+            <% if (messages && messages.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table admin-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Sender</th>
+                                <th>Subject</th>
+                                <th>Received</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% messages.forEach(message => {
+                                const messageBody = typeof message.message === 'string' ? message.message : '';
+                                const messagePreview = messageBody.length > 80 ? `${messageBody.slice(0, 80)}...` : messageBody;
+                                const createdAtLabel = message.created_at ? new Date(message.created_at).toLocaleString() : 'Unknown date';
+                                const hasReply = typeof message.admin_reply === 'string' && message.admin_reply.trim() !== '';
+                                const repliedAtLabel = message.replied_at ? new Date(message.replied_at).toLocaleString() : 'Unknown date';
+                            %>
+                                <tr id="message-row-<%= message.id %>" data-read="<%= message.is_read ? 'true' : 'false' %>" class="<%= message.is_read ? '' : 'table-warning' %>">
+                                    <td>
+                                        <div class="fw-bold"><%= message.full_name %></div>
+                                        <div class="small text-muted"><%= message.email || 'No email' %></div>
+                                        <div class="x-small text-muted">
+                                            <%= message.user_code ? `Linked User: ${message.user_code}` : 'Guest / unlinked message' %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold"><%= message.subject || 'No subject' %></div>
+                                        <div class="small text-muted">
+                                            <%= messagePreview || 'No message provided' %>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted"><%= createdAtLabel %></td>
+                                    <td>
+                                        <span id="message-status-<%= message.id %>" data-replied="<%= hasReply ? 'true' : 'false' %>" class="badge <%= hasReply ? 'bg-success' : (message.is_read ? 'bg-info' : 'bg-warning text-dark') %>">
+                                            <%= hasReply ? 'Replied' : (message.is_read ? 'Read' : 'New') %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-light btn-sm rounded-pill px-3" type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#message-details-<%= message.id %>"
+                                            aria-expanded="false"
+                                            aria-controls="message-details-<%= message.id %>"
+                                            data-message-id="<%= message.id %>"
+                                            class="view-reply-btn">
+                                            <i class="fas fa-eye me-1"></i> View & Reply
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="collapse" id="message-details-<%= message.id %>">
+                                    <td colspan="5" class="bg-light">
+                                        <div class="p-4">
+                                            <div class="row g-4">
+                                                <div class="col-lg-6">
+                                                    <h6 class="fw-bold mb-3">Message Details</h6>
+                                                    <div class="mb-3">
+                                                        <div class="small text-muted text-uppercase fw-bold mb-1">From</div>
+                                                        <div><%= message.full_name %></div>
+                                                        <div class="text-muted"><%= message.email || 'No email provided' %></div>
+                                                        <div class="text-muted"><%= message.phone || 'No phone provided' %></div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <div class="small text-muted text-uppercase fw-bold mb-1">Subject</div>
+                                                        <div><%= message.subject || 'No subject' %></div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="small text-muted text-uppercase fw-bold mb-1">Customer Message</div>
+                                                        <div class="border rounded-3 bg-white p-3"><%= messageBody || 'No message provided' %></div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-6">
+                                                    <h6 class="fw-bold mb-3">Admin Reply</h6>
+
+                                                    <% if (hasReply) { %>
+                                                        <div class="alert alert-success border-0 shadow-sm">
+                                                            <div class="small text-uppercase fw-bold mb-2">Last Reply</div>
+                                                            <div class="mb-2"><%= message.admin_reply %></div>
+                                                            <div class="small text-muted">
+                                                                Sent <%= repliedAtLabel %>
+                                                                <% if (message.replied_by_name) { %>
+                                                                    by <%= message.replied_by_name %>
+                                                                <% } %>
+                                                            </div>
+                                                        </div>
+                                                    <% } %>
+
+                                                    <form action="/admin/messages/<%= message.id %>/reply" method="POST">
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold">Reply Message</label>
+                                                            <textarea name="reply" rows="5" class="form-control" placeholder="Write the response that should appear in the user's notifications..." required><%= message.admin_reply || '' %></textarea>
+                                                        </div>
+
+                                                        <% if (message.user_id) { %>
+                                                            <div class="alert alert-info border-0 small">
+                                                                Sending this reply will create a new notification for the linked user account.
+                                                            </div>
+                                                        <% } else { %>
+                                                            <div class="alert alert-warning border-0 small">
+                                                                This message is not linked to a registered user account, so the reply will be saved here but cannot appear in a user notification.
+                                                            </div>
+                                                        <% } %>
+
+                                                        <div class="d-flex justify-content-end">
+                                                            <button type="submit" class="btn btn-primary px-4">
+                                                                <i class="fas fa-paper-plane me-2"></i>Send Reply
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="p-5 text-center">
+                    <div class="mb-3 text-muted">
+                        <i class="fas fa-inbox fa-3x opacity-25"></i>
+                    </div>
+                    <h5 class="fw-bold">No messages yet</h5>
+                    <p class="text-muted mb-0">Customer contact messages will appear here as soon as they are submitted.</p>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+    <script>
+        async function markMessageRead(messageId) {
+            const row = document.getElementById(`message-row-${messageId}`);
+            if (!row || row.dataset.read === 'true') {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/messages/${messageId}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                row.dataset.read = 'true';
+                row.classList.remove('table-warning');
+
+                const statusBadge = document.getElementById(`message-status-${messageId}`);
+                if (statusBadge && statusBadge.dataset.replied !== 'true') {
+                    statusBadge.className = 'badge bg-info';
+                    statusBadge.textContent = 'Read';
+                }
+
+                document.querySelectorAll('[data-unread-count]').forEach((element) => {
+                    const nextValue = Math.max(0, Number(element.textContent || 0) - 1);
+                    element.textContent = nextValue;
+                });
+            } catch (error) {
+                console.error('Failed to mark message as read:', error);
+            }
+        }
+
+        document.querySelectorAll('.view-reply-btn').forEach((button) => {
+            button.addEventListener('click', function() {
+                const messageId = this.dataset.messageId;
+                markMessageRead(messageId);
+            });
+        });
+    </script>
+</body>
+
+</html>
+

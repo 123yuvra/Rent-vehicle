@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics | Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+    
+    <!-- Data for JS -->
+    <div id="reports-data" 
+         data-monthly="<%= JSON.stringify(typeof monthlyRevenue !== 'undefined' ? monthlyRevenue : []) %>"
+         data-weekly="<%= JSON.stringify(typeof weeklyRevenue !== 'undefined' ? weeklyRevenue : []) %>"
+         data-peakdays="<%= JSON.stringify(typeof peakDays !== 'undefined' ? peakDays : []) %>"
+         data-peakhours="<%= JSON.stringify(typeof peakHours !== 'undefined' ? peakHours : []) %>"
+         data-history="<%= JSON.stringify(typeof bookingHistory !== 'undefined' ? bookingHistory : []) %>"
+         style="display:none;"></div>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Reports & Analytics</h2>
+                    <p class="text-muted mb-0">Financial summaries and detailed booking history.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-download me-2"></i> Export
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="exportToCSV()"><i class="fas fa-file-csv me-2"></i> CSV</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> Excel</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exportToPDF()"><i class="fas fa-file-pdf me-2"></i> PDF</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-2"></i> Print Report</button>
+            </div>
+        </header>
+
+        <!-- Analytics Charts -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Revenue Growth</h5>
+                        <select id="trendFilterAdmin" class="form-select form-select-sm w-auto" onchange="updateTrendChartAdmin()">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4">
+                        <h5 class="fw-bold mb-0">Booking Trends</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="bookingChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peak Time Analysis -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4">
+                        <h5 class="fw-bold mb-0">Peak Booking Days</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="peakDaysChartAdmin" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4">
+                        <h5 class="fw-bold mb-0">Peak Booking Hours</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="peakHoursChartAdmin" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Revenue -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4">
+                        <h5 class="fw-bold mb-0">Monthly Revenue Summary</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table admin-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Bookings</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(typeof monthlyRevenue !== 'undefined' && monthlyRevenue && monthlyRevenue.length > 0) { %>
+                                    <% monthlyRevenue.forEach(row => { %>
+                                        <tr>
+                                            <td class="fw-bold"><%= row.month || 'Unknown' %></td>
+                                            <td><%= row.booking_count || 0 %></td>
+                                            <td class="text-primary fw-bold">₹<%= Number(row.revenue || 0).toLocaleString() %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 bg-white h-100">
+                    <div class="card-header bg-transparent border-0 p-4">
+                        <h5 class="fw-bold mb-0">Vehicle Performance</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table admin-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Bookings</th>
+                                    <th>Gross</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(typeof vehiclePerformance !== 'undefined') { %>
+                                    <% vehiclePerformance.forEach(v => { %>
+                                        <tr>
+                                            <td class="fw-bold text-truncate" style="max-width: 150px;"><%= v.name %></td>
+                                            <td><%= v.booking_count %></td>
+                                            <td class="text-success fw-bold">₹<%= Math.round(v.gross_revenue).toLocaleString() %></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Partner Performance -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white mb-5">
+            <div class="card-header bg-transparent border-0 p-4">
+                <h5 class="fw-bold mb-0">Partner Performance & Commission</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Partner Business</th>
+                            <th>Total Rides</th>
+                            <th>Partner Share</th>
+                            <th>System Commission</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(typeof partnerPerformance !== 'undefined' && partnerPerformance.length > 0) { %>
+                            <% partnerPerformance.forEach(p => { %>
+                                <tr>
+                                    <td class="fw-bold text-primary"><%= p.business_name %></td>
+                                    <td><%= p.total_bookings %></td>
+                                    <td class="text-muted">₹<%= Math.round(p.total_payouts).toLocaleString() %></td>
+                                    <td class="text-success fw-bold">₹<%= Math.round(p.total_commission).toLocaleString() %></td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr><td colspan="4" class="text-center py-4">No partner transactions found.</td></tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- Detailed Booking History -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-header bg-transparent border-0 p-4">
+                <h5 class="fw-bold mb-0">Complete Booking History</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Dates</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(typeof bookingHistory !== 'undefined' && bookingHistory && bookingHistory.length > 0) { %>
+                            <% bookingHistory.forEach(booking => { %>
+                                <tr>
+                                    <td class="small text-muted">#<%= booking.booking_code %>
+                                    </td>
+                                    <td class="fw-bold">
+                                        <%= booking.user_name || 'Guest' %>
+                                    </td>
+                                    <td>
+                                        <%= booking.vehicle_name || 'N/A' %>
+                                    </td>
+                                    <td class="small">
+                                        <%= booking.pickup_date ? new Date(booking.pickup_date).toLocaleDateString() : 'N/A' %> - 
+                                        <%= booking.return_date ? new Date(booking.return_date).toLocaleDateString() : 'N/A' %>
+                                    </td>
+                                    <td class="fw-bold">₹<%= Number(booking.total_amount || 0).toLocaleString() %>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill small">
+                                            <%= (booking.status || 'unknown').toUpperCase() %>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No booking records found.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+    <script>
+        // Data from server via data-attributes (clears IDE errors)
+        const reportsContainer = document.getElementById('reports-data');
+        const monthlyData = JSON.parse(reportsContainer.getAttribute('data-monthly') || '[]');
+        const weeklyData = JSON.parse(reportsContainer.getAttribute('data-weekly') || '[]');
+        const peakDays = JSON.parse(reportsContainer.getAttribute('data-peakdays') || '[]');
+        const peakHours = JSON.parse(reportsContainer.getAttribute('data-peakhours') || '[]');
+        
+        // Reverse data for chronological order in charts
+        const reversedData = Array.isArray(monthlyData) ? [...monthlyData].reverse() : [];
+        const reversedWeekly = Array.isArray(weeklyData) ? [...weeklyData].reverse() : [];
+        const bookingValues = reversedData.map(row => row.booking_count || 0);
+
+        // Revenue Chart
+        const revCtx = document.getElementById('revenueChart').getContext('2d');
+        let revChartAdmin = new Chart(revCtx, {
+            type: 'line',
+            data: {
+                labels: reversedData.map(row => row.month || 'Unknown'),
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: reversedData.map(row => Number(row.revenue || 0)),
+                    borderColor: '#f39c12',
+                    backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#f39c12'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { display: false } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        window.updateTrendChartAdmin = function() {
+            const filter = document.getElementById('trendFilterAdmin').value;
+            let labels, data;
+            if (filter === 'weekly') {
+                labels = reversedWeekly.map(d => d.week);
+                data = reversedWeekly.map(d => Number(d.revenue || 0));
+            } else {
+                labels = reversedData.map(d => d.month);
+                data = reversedData.map(d => Number(d.revenue || 0));
+            }
+            revChartAdmin.data.labels = labels;
+            revChartAdmin.data.datasets[0].data = data;
+            revChartAdmin.update();
+        };
+
+        // Booking Chart
+        const bookCtx = document.getElementById('bookingChart').getContext('2d');
+        new Chart(bookCtx, {
+            type: 'bar',
+            data: {
+                labels: reversedData.map(row => row.month || 'Unknown'),
+                datasets: [{
+                    label: 'Bookings',
+                    data: bookingValues,
+                    backgroundColor: '#2c3e50',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { display: false } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Peak Days Chart
+        const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const peakDaysMap = {};
+        peakDays.forEach(pd => { peakDaysMap[pd.day] = pd.count; });
+        const peakDaysData = daysOfWeek.map(day => peakDaysMap[day] || 0);
+
+        new Chart(document.getElementById('peakDaysChartAdmin'), {
+            type: 'bar',
+            data: {
+                labels: daysOfWeek,
+                datasets: [{
+                    label: 'Bookings',
+                    data: peakDaysData,
+                    backgroundColor: '#3498db',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    y: { beginAtZero: true },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Peak Hours Chart
+        const hoursOfDay = Array.from({length: 24}, (_, i) => i);
+        const peakHoursMap = {};
+        peakHours.forEach(ph => { peakHoursMap[ph.hour] = ph.count; });
+        const peakHoursData = hoursOfDay.map(hour => peakHoursMap[hour] || 0);
+        const hourLabels = hoursOfDay.map(h => `${h}:00`);
+
+        new Chart(document.getElementById('peakHoursChartAdmin'), {
+            type: 'line',
+            data: {
+                labels: hourLabels,
+                datasets: [{
+                    label: 'Bookings',
+                    data: peakHoursData,
+                    borderColor: '#e74c3c',
+                    backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    y: { beginAtZero: true },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        function getAdminExportData() {
+            const reportsContainer = document.getElementById('reports-data');
+            const bookings = JSON.parse(reportsContainer.getAttribute('data-history') || '[]');
+            const headers = ['Booking ID', 'Customer', 'Vehicle', 'Pickup Date', 'Return Date', 'Amount', 'Status'];
+            const rows = bookings.map(b => [
+                `#${b.booking_code}`,
+                b.user_name || 'Guest',
+                b.vehicle_name || 'N/A',
+                new Date(b.pickup_date).toLocaleDateString(),
+                new Date(b.return_date).toLocaleDateString(),
+                b.total_amount,
+                b.status
+            ]);
+            return { headers, rows };
+        }
+
+        // CSV Export Function
+        window.exportToCSV = function() {
+            const { headers, rows } = getAdminExportData();
+            if (!rows.length) return alert('No data to export');
+
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + headers.join(",") + "\n"
+                + rows.map(e => e.map(x => `"${x}"`).join(",")).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `rental_bookings_report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.exportToExcel = function() {
+            const { headers, rows } = getAdminExportData();
+            if (!rows.length) return alert('No data to export');
+            const worksheet = window.XLSX.utils.aoa_to_sheet([headers, ...rows]);
+            const workbook = window.XLSX.utils.book_new();
+            window.XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
+            window.XLSX.writeFile(workbook, `rental_bookings_report_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        window.exportToPDF = function() {
+            const { headers, rows } = getAdminExportData();
+            if (!rows.length) return alert('No data to export');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("Admin Bookings Report", 14, 15);
+            doc.autoTable({
+                head: [headers],
+                body: rows,
+                startY: 20,
+            });
+            doc.save(`rental_bookings_report_${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+    </script>
+</body>
+
+</html>
+

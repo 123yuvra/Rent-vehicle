@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Become a Partner | Detailed Application</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+       <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f8f9fc; }
+        .form-section { background: #fff; border-radius: 1.25rem; box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.05); padding: 2.5rem; margin-bottom: 2rem; border: 1px solid #eef2f6; }
+        .section-title { font-weight: 700; color: #2d3748; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border-bottom: 2px solid #f0f4f8; padding-bottom: 0.75rem; }
+        .section-title i { color: #4a90e2; }
+        .form-label { font-weight: 600; color: #4a5568; margin-bottom: 0.5rem; }
+        .form-control, .form-select { border-radius: 0.75rem; padding: 0.75rem 1rem; border: 1px solid #e2e8f0; background-color: #fbfcfe; transition: all 0.2s; }
+        .form-control:focus, .form-select:focus { background-color: #fff; border-color: #4a90e2; box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1); }
+        .btn-submit { border-radius: 0.75rem; padding: 1rem 2.5rem; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.025em; transition: all 0.3s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(74, 144, 226, 0.2); }
+        .upload-preview { font-size: 0.85rem; color: #718096; margin-top: 0.5rem; }
+        .status-banner { border-radius: 1rem; padding: 1.5rem; margin-bottom: 2.5rem; }
+
+        @media (max-width: 768px) {
+            .form-section { padding: 1.5rem; }
+            .container { padding-left: 15px; padding-right: 15px; }
+            .section-title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <div class="container py-5 px-3 px-md-0" style="max-width: 900px; margin-top: 50px;">
+        <div class="text-center mb-5">
+            <h1 class="fw-800 text-dark mb-2">Partner with Us</h1>
+            <p class="text-muted lead">Grow your business by joining our rental network.</p>
+        </div>
+
+        <% if (success) { %>
+            <div class="status-banner bg-success-subtle border border-success-subtle text-success text-center shadow-sm">
+                <i class="fas fa-check-circle fa-2x mb-2 d-block"></i>
+                <h4 class="fw-bold mb-1">Application Submitted!</h4>
+                <p class="mb-0">Your partnership request has been received. Our team will review your documents and contact you soon.</p>
+            </div>
+        <% } %>
+
+        <% if (application) { %>
+            <div class="status-banner bg-<%= application.status === 'approved' ? 'success' : (application.status === 'rejected' ? 'danger' : 'info') %>-subtle border border-<%= application.status === 'approved' ? 'success' : (application.status === 'rejected' ? 'danger' : 'info') %>-subtle text-<%= application.status === 'approved' ? 'success' : (application.status === 'rejected' ? 'danger' : 'info') %> mb-4 shadow-sm">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-<%= application.status === 'approved' ? 'success' : (application.status === 'rejected' ? 'danger' : 'info') %> text-white rounded-circle p-2" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas <%= application.status === 'approved' ? 'fa-check' : (application.status === 'rejected' ? 'fa-times' : 'fa-hourglass-half') %> fa-lg"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Current Status: <span class="text-capitalize"><%= application.status %></span></h5>
+                        <% if (application.status === 'rejected') { %>
+                            <p class="mb-2"><strong>Reason:</strong> <%= application.admin_remarks || 'No remarks provided.' %></p>
+                            <p class="mb-0 small">You can update your application and resubmit for review below.</p>
+                        <% } else if (application.status === 'approved') { %>
+                            <p class="mb-2">Your partnership is active! You can now manage your vehicles.</p>
+                            <a href="/partner/dashboard" class="btn btn-success btn-sm rounded-pill px-4">Go to Dashboard</a>
+                        <% } else { %>
+                            <p class="mb-0">Your application is currently under review by our administration team.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <% if (!application || application.status === 'rejected' || application.status === 'docs_requested') { %>
+            <form action="/become-partner" method="POST" enctype="multipart/form-data" class="needs-validation" data-loading data-loading-text="Uploading Documents..." novalidate>
+                
+                <!-- 1. Owner & Basic Info -->
+                <div class="form-section">
+                    <h4 class="section-title"><i class="fas fa-user-tie"></i> Owner & Basic Information</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name (Owner)</label>
+                            <input type="text" name="business_name" class="form-control" value="<%= application ? application.business_name : '' %>" required placeholder="mrs/ms owner name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Business Type</label>
+                            <select name="business_type" class="form-select" required>
+                                <option value="Individual" <%= application && application.business_type === 'Individual' ? 'selected' : '' %>>Individual / Sole Proprietor</option>
+                                <option value="Retail" <%= application && application.business_type === 'Retail' ? 'selected' : '' %>>Retail</option>
+                                <option value="Wholesale" <%= application && application.business_type === 'Wholesale' ? 'selected' : '' %>>Wholesale</option>
+                                <option value="Service" <%= application && application.business_type === 'Service' ? 'selected' : '' %>>Service Provider</option>
+                                <option value="LLP" <%= application && application.business_type === 'LLP' ? 'selected' : '' %>>LLP / Private Ltd</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="tel" name="phone" class="form-control" value="<%= application ? application.phone : '' %>" required placeholder="+91 00000 00000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email ID</label>
+                            <input type="email" name="email_id" class="form-control" value="<%= application ? application.email_id : '' %>" placeholder="owner@business.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Business / Personal Address</label>
+                            <textarea name="address" class="form-control" rows="2" required placeholder="Full registered address"><%= application ? application.address : '' %></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">City of Operations</label>
+                            <input type="text" name="city" class="form-control" value="<%= application ? application.city : '' %>" required placeholder="e.g. Pune, Mumbai">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Employees</label>
+                            <input type="number" name="num_employees" class="form-control" value="<%= application ? application.num_employees : '' %>" placeholder="0 if individual">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Nature of Work / Business Description</label>
+                            <textarea name="nature_of_work" class="form-control" rows="2" placeholder="Describe what your business does..."><%= application ? application.nature_of_work : '' %></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Identity & Address Proof -->
+                <div class="form-section">
+                    <h4 class="section-title"><i class="fas fa-id-card"></i> Identity & Address Proof</h4>
+                    <div class="row g-4">
+                        <!-- Identity Proof -->
+                        <div class="col-md-12 border-bottom pb-4 mb-2">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Identity Proof Type</label>
+                                    <select name="identity_proof_type" class="form-select" required>
+                                        <option value="Aadhaar" <%= application && application.identity_proof_type === 'Aadhaar' ? 'selected' : '' %>>Aadhaar Card</option>
+                                        <option value="PAN" <%= application && application.identity_proof_type === 'PAN' ? 'selected' : '' %>>PAN Card</option>
+                                        <option value="Passport" <%= application && application.identity_proof_type === 'Passport' ? 'selected' : '' %>>Passport</option>
+                                        <option value="DL" <%= application && application.identity_proof_type === 'DL' ? 'selected' : '' %>>Driving License</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">ID Number</label>
+                                    <input type="text" name="identity_proof_number" class="form-control" value="<%= application ? application.identity_proof_number : '' %>" required placeholder="Valid ID number">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Identity Proof File</label>
+                                    <input type="file" name="identity_proof_file" class="form-control" <%= !application ? 'required' : '' %>>
+                                    <div class="upload-preview">JPG/PNG/PDF. Max 5MB.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Address Proof -->
+                        <div class="col-md-6">
+                            <label class="form-label">Address Proof Type</label>
+                            <select name="address_proof_type" class="form-select" required>
+                                <option value="Aadhaar" <%= application && application.address_proof_type === 'Aadhaar' ? 'selected' : '' %>>Aadhaar Card</option>
+                                <option value="Electricity" <%= application && application.address_proof_type === 'Electricity' ? 'selected' : '' %>>Electricity Bill</option>
+                                <option value="Water" <%= application && application.address_proof_type === 'Water' ? 'selected' : '' %>>Water Bill</option>
+                                <option value="Passport" <%= application && application.address_proof_type === 'Passport' ? 'selected' : '' %>>Passport</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address Proof File</label>
+                            <input type="file" name="address_proof_file" class="form-control" <%= !application ? 'required' : '' %>>
+                        </div>
+
+                        <!-- Business Address Proof -->
+                        <div class="col-md-6 shadow-sm p-3 rounded-3 bg-light-subtle">
+                            <label class="form-label">Business Hub Proof Type</label>
+                            <select name="business_address_proof_type" class="form-select" required>
+                                <option value="Rent" <%= application && application.business_address_proof_type === 'Rent' ? 'selected' : '' %>>Rent Agreement</option>
+                                <option value="Tax" <%= application && application.business_address_proof_type === 'Tax' ? 'selected' : '' %>>Property Tax Receipt</option>
+                                <option value="NOC" <%= application && application.business_address_proof_type === 'NOC' ? 'selected' : '' %>>NOC from Landlord</option>
+                                <option value="Owned" <%= application && application.business_address_proof_type === 'Owned' ? 'selected' : '' %>>Self Owned (Registry)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 shadow-sm p-3 rounded-3 bg-light-subtle">
+                            <label class="form-label">Business Hub Proof File</label>
+                            <input type="file" name="business_address_proof_file" class="form-control" <%= !application ? 'required' : '' %>>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Photos & Additional -->
+                <div class="form-section">
+                    <h4 class="section-title"><i class="fas fa-camera"></i> Photos & Additional Documentation</h4>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Owner's Passport Photo</label>
+                            <input type="file" name="owner_photo" class="form-control" <%= !application ? 'required' : '' %>>
+                        </div>
+                        <div class="col-md-6 text-center pt-4">
+                           <div class="alert alert-warning p-2 small"><i class="fas fa-info-circle"></i> Following are optional if not applicable.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Partnership Deed</label>
+                            <input type="file" name="partnership_deed" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Incorporation Cert.</label>
+                            <input type="file" name="incorporation_cert" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">GST Registration</label>
+                            <input type="file" name="gst_reg" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Bank Account Details -->
+                <div class="form-section border-primary-subtle border">
+                    <h4 class="section-title text-primary"><i class="fas fa-university"></i> Bank Account Information</h4>
+                    <p class="text-muted small mb-4">Required for commission processing and payouts.</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" name="bank_name" class="form-control" value="<%= application ? application.bank_name : '' %>" required placeholder="e.g. HDFC, SBI, ICICI">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Holder Name</label>
+                            <input type="text" name="account_holder" class="form-control" value="<%= application ? application.account_holder : '' %>" required placeholder="As per bank passbook">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" name="account_no" class="form-control" value="<%= application ? application.account_no : '' %>" required placeholder="0000000000000000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" name="ifsc_code" class="form-control" value="<%= application ? application.ifsc_code : '' %>" required placeholder="SBIN0000123">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label text-muted small" for="termsCheck">
+                            I hereby declare that the information provided above is true to the best of my knowledge and I agree to the <a href="/terms" target="_blank">Partnership Terms & Conditions</a>.
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-submit w-100 shadow">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Partnership Application
+                    </button>
+                    <p class="text-center mt-3 text-muted small">Process takes 2-3 business days for verification.</p>
+                </div>
+            </form>
+        <% } %>
+
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        // Example starter JavaScript for disabling form submissions if there are invalid fields
+        (function () {
+          'use strict'
+          var forms = document.querySelectorAll('.needs-validation')
+          Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+              form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+              }, false)
+            })
+        })()
+    </script>
+</body>
+</html>

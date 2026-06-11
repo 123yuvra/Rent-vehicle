@@ -1,0 +1,79 @@
+<div class="dashboard-sidebar sticky-top" style="top: 100px;">
+    <div class="p-4 border-bottom text-center">
+        <img src="https://ui-avatars.com/api/?name=<%= user.full_name %>&background=f39c12&color=fff"
+            alt="User" class="rounded-circle mb-3" style="width: 80px;">
+        <h5 class="fw-bold mb-1">
+            <%= user.full_name %>
+        </h5>
+        <p class="text-muted small mb-0">
+            <%= user.email %>
+        </p>
+    </div>
+    <div class="nav flex-column nav-pills dashboard-nav" id="v-pills-tab" role="tablist"
+        aria-orientation="vertical">
+        <a href="/user/dashboard?tab=dashboard" class="nav-link <%= active === 'dashboard' ? 'active' : '' %> text-start rounded-0">
+            <i class="fas fa-home"></i> Overview
+        </a>
+        <a href="/user/dashboard?tab=notifications" class="nav-link <%= active === 'notifications' ? 'active' : '' %> text-start rounded-0">
+            <i class="fas fa-bell"></i> Notifications
+        </a>
+        <a href="/user/dashboard?tab=bookings" class="nav-link <%= active === 'bookings' ? 'active' : '' %> text-start rounded-0">
+            <i class="fas fa-calendar-check"></i> My Bookings
+        </a>
+        <a href="/user/dashboard?tab=kyc" class="nav-link <%= active === 'kyc' ? 'active' : '' %> text-start rounded-0">
+            <i class="fas fa-id-card"></i> KYC Status
+        </a>
+
+        <a href="/user/dashboard?tab=profile" class="nav-link <%= active === 'profile' ? 'active' : '' %> text-start rounded-0">
+            <i class="fas fa-user-cog"></i> Edit Profile
+        </a>
+
+        <!-- Partnership Link -->
+        <hr class="my-2 border-secondary opacity-25">
+        <% if (user.isPartner) { %>
+            <a href="/partner/dashboard" class="nav-link text-start rounded-0 text-primary-custom" style="text-decoration: none;">
+                <i class="fas fa-handshake"></i> Partner Dashboard
+            </a>
+            <a href="/partner/profile" class="nav-link text-start rounded-0 text-primary-custom" style="text-decoration: none;">
+                <i class="fas fa-user-shield"></i> Partner Profile
+            </a>
+        <% } else { %>
+            <a href="/become-partner" class="nav-link text-start rounded-0 text-primary-custom" style="text-decoration: none;">
+                <i class="fas fa-handshake"></i> Partner
+            </a>
+        <% } %>
+    </div>
+</div>
+
+<style>
+    .dashboard-sidebar {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        overflow: hidden;
+    }
+
+    .dashboard-nav .nav-link {
+        padding: 15px 20px;
+        color: #333;
+        border-left: 3px solid transparent;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .dashboard-nav .nav-link:hover,
+    .dashboard-nav .nav-link.active {
+        background-color: #f8f9fa;
+        color: #f39c12;
+        border-left-color: #f39c12;
+    }
+
+    .dashboard-nav .nav-link i {
+        width: 25px;
+        color: #6c757d;
+    }
+
+    .dashboard-nav .nav-link.active i {
+        color: #f39c12;
+    }
+</style>

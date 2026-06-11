@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Admin | Rental Bike</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="mb-5">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a href="/admin/manage-admins" class="btn btn-sm btn-white shadow-sm rounded-circle">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h2 class="fw-bold mb-0">Add New Admin</h2>
+            </div>
+            <p class="text-muted mb-0">Create a new administrative account with full access.</p>
+        </header>
+
+        <% if (status === 'missing-fields') { %>
+            <div class="alert alert-warning border-0 shadow-sm">Please fill in all fields.</div>
+        <% } else if (status === 'password-mismatch') { %>
+            <div class="alert alert-warning border-0 shadow-sm">Passwords do not match.</div>
+        <% } else if (status === 'already-exists') { %>
+            <div class="alert alert-danger border-0 shadow-sm">Username or Email already exists.</div>
+        <% } else if (status === 'error') { %>
+            <div class="alert alert-danger border-0 shadow-sm">An error occurred. Please try again.</div>
+        <% } %>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <form method="POST" action="/admin/add-admin">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Username</label>
+                                <input type="text" name="username" class="form-control px-3 py-2" placeholder="e.g. sahil_admin" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email Address</label>
+                                <input type="email" name="email" class="form-control px-3 py-2" placeholder="admin@gmail.com" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Password</label>
+                                <input type="password" name="password" class="form-control px-3 py-2" placeholder="••••••••" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Confirm Password</label>
+                                <input type="password" name="confirm_password" class="form-control px-3 py-2" placeholder="••••••••" required>
+                            </div>
+                            <div class="col-md-12 mt-4 pt-2">
+                                <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm">
+                                    <i class="fas fa-user-plus me-2"></i> Create Admin Account
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm bg-primary text-white p-4 h-100">
+                    <div class="mb-4">
+                        <i class="fas fa-shield-alt fa-3x opacity-50"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Privileged Access</h5>
+                    <p class="small opacity-75 mb-4">
+                        Admins have complete control over:
+                    </p>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="fas fa-check-circle me-2"></i> Vehicle Inventory</li>
+                        <li class="mb-2"><i class="fas fa-check-circle me-2"></i> User Verification</li>
+                        <li class="mb-2"><i class="fas fa-check-circle me-2"></i> Booking Management</li>
+                        <li class="mb-2"><i class="fas fa-check-circle me-2"></i> Site Settings</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+</body>
+
+</html>
+

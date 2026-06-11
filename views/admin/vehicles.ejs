@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Rent Vehicles Inventory</h2>
+                    <p class="text-muted mb-0">Manage and monitor your vehicle collection.</p>
+                </div>
+            </div>
+            <button class="btn btn-primary shadow-lg px-4 rounded-pill" data-bs-toggle="modal"
+                data-bs-target="#addVehicleModal">
+                <i class="fas fa-plus me-2"></i> Add New Vehicle
+            </button>
+        </header>
+
+        <!-- Filters & Search -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <form action="/admin/vehicles" method="GET" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" name="search" class="form-control bg-light border-0"
+                            placeholder="Search by name or ID..." value="<%= filters.search || '' %>">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select bg-light border-0">
+                        <option value="all" <%=!filters.category || filters.category==='all' ? 'selected' : '' %>>All Categories</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat.slug %>" <%= filters.category === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select bg-light border-0">
+                        <option value="all" <%=!filters.status || filters.status==='all' ? 'selected' : '' %>>All Status
+                        </option>
+                        <option value="available" <%=filters.status==='available' ? 'selected' : '' %>>Available
+                        </option>
+                        <option value="booked" <%=filters.status==='booked' ? 'selected' : '' %>>Booked</option>
+                        <option value="maintenance" <%=filters.status==='maintenance' ? 'selected' : '' %>>Maintenance
+                        </option>
+                        <option value="blocked" <%=filters.status==='blocked' ? 'selected' : '' %>>Blocked
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2 text-md-end d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100 border-0">Filter</button>
+                    <a href="/admin/vehicles" class="btn btn-light w-100 border-0">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Category</th>
+                            <th>Price / Day</th>
+                            <th>Status</th>
+                            <th>Rating</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(vehicles && vehicles.length> 0) { %>
+                            <% vehicles.forEach(vehicle=> { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="<%= vehicle.image_url || 'https://via.placeholder.com/50x50?text=No+Image' %>"
+                                                class="rounded-3 me-3" width="50" height="50"
+                                                style="object-fit: cover;">
+                                            <div>
+                                                <p class="fw-bold mb-0">
+                                                    <%= vehicle.name %>
+                                                </p>
+                                                <p class="x-small text-muted mb-0">ID: #<%= vehicle.vehicle_code %>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark px-3 py-2 rounded-pill small">
+                                            <%= vehicle.category.toUpperCase() %>
+                                        </span></td>
+                                    <td class="fw-bold">₹<%= vehicle.price_per_day %>
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge <%= vehicle.status === 'available' ? 'bg-success-light text-success' : (vehicle.status === 'blocked' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning') %> px-3 py-2 rounded-pill small">
+                                            <%= vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1) %>
+                                        </span>
+                                    </td>
+                                    <td><i class="fas fa-star text-warning me-1"></i>
+                                        <%= vehicle.rating %>
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button"
+                                            class="btn btn-light btn-sm rounded-circle me-1 editVehicleBtn"
+                                            data-id="<%= vehicle.id %>" data-name="<%= vehicle.name %>"
+                                            data-brand="<%= vehicle.brand %>" data-category="<%= vehicle.category %>"
+                                            data-city="<%= vehicle.city %>"
+                                            data-type="<%= vehicle.type %>"
+                                            data-transmission="<%= vehicle.transmission %>"
+                                            data-price="<%= vehicle.price_per_day %>"
+                                            data-hourly="<%= vehicle.hourly_rate %>"
+                                            data-description="<%= vehicle.description %>"
+                                            data-status="<%= vehicle.status %>" data-image="<%= vehicle.image_url %>"
+                                            data-features="<%= vehicle.features %>" data-specs="<%= vehicle.specs %>">
+                                            <i class="fas fa-edit text-primary"></i>
+                                        </button>
+                                        <form action="/admin/vehicles/<%= vehicle.id %>/delete" method="POST"
+                                            class="d-inline">
+                                            <button type="submit" class="btn btn-light btn-sm rounded-circle"
+                                                onclick="return confirm('Delete this vehicle?')"><i
+                                                    class="fas fa-trash text-danger"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4">No vehicles in rent vehicles.</td>
+                                        </tr>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination -->
+            <div class="card-footer bg-transparent border-0 p-4 border-top">
+                <nav class="d-flex justify-content-between align-items-center">
+                    <p class="small text-muted mb-0">Showing 1 to 3 of 150 vehicles</p>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Vehicle Modal -->
+    <div class="modal fade" id="addVehicleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-5">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="fw-bold mb-0">Add New Vehicle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="/admin/vehicles" method="POST" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Vehicle Name</label>
+                                <input name="name" type="text" class="form-control border-0 bg-light py-3 rounded-4"
+                                    placeholder="e.g., Kawasaki Ninja 400" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Brand</label>
+                                <input name="brand" type="text" class="form-control border-0 bg-light py-3 rounded-4"
+                                    placeholder="e.g., Kawasaki" required>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Category</label>
+                                <select name="category" class="form-select border-0 bg-light py-3 rounded-4" required>
+                                    <% categories.forEach(cat => { %>
+                                        <option value="<%= cat.slug %>"><%= cat.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">City</label>
+                                <select name="city" class="form-select border-0 bg-light py-3 rounded-4" required>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Vehicle Type</label>
+                                <input name="type" type="text" class="form-control border-0 bg-light py-3 rounded-4"
+                                    placeholder="e.g., Sport Bike" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Transmission</label>
+                                <select name="transmission" class="form-select border-0 bg-light py-3 rounded-4"
+                                    required>
+                                    <option value="Manual">Manual</option>
+                                    <option value="Automatic">Automatic</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Price / Day</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0 bg-light rounded-start-4">₹</span>
+                                    <input name="price_per_day" type="number" step="0.01"
+                                        class="form-control border-0 bg-light py-3 rounded-end-4" placeholder="0.00"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Hourly Rate</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0 bg-light rounded-start-4">₹</span>
+                                    <input name="hourly_rate" type="number" step="0.01"
+                                        class="form-control border-0 bg-light py-3 rounded-end-4" placeholder="0.00"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                            <select name="status" class="form-select border-0 bg-light py-3 rounded-4">
+                                <option value="available" selected>Available</option>
+                                <option value="booked">Booked</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="blocked">Blocked</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Image Upload</label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Option 1: Upload Image File</label>
+                                    <input name="image" type="file" accept="image/*"
+                                        class="form-control border-0 bg-light py-3 rounded-4" id="imageFile">
+                                    <small class="text-muted">Choose an image file from your device</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Option 2: Image URL</label>
+                                    <input name="image_url" type="url"
+                                        class="form-control border-0 bg-light py-3 rounded-4" id="imageUrl"
+                                        placeholder="https://example.com/image.jpg">
+                                    <small class="text-muted">Paste a direct link to an image</small>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Note: If both options are provided, the uploaded file will be
+                                    used.</small>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Features (JSON
+                                    Array)</label>
+                                <textarea name="features" class="form-control border-0 bg-light py-3 rounded-4" rows="2"
+                                    placeholder='["Feature 1", "Feature 2"]'></textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Specs (JSON
+                                    Object)</label>
+                                <textarea name="specs" class="form-control border-0 bg-light py-3 rounded-4" rows="2"
+                                    placeholder='{"Key": "Value"}'></textarea>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Description</label>
+                            <textarea name="description" class="form-control border-0 bg-light py-3 rounded-4" rows="3"
+                                placeholder="Brief details about the vehicle..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-lg">Save
+                            Asset</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Vehicle Modal -->
+    <div class="modal fade" id="editVehicleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-5">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="fw-bold mb-0">Edit Vehicle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="editVehicleForm" action="/admin/vehicles/0/update" method="POST"
+                        enctype="multipart/form-data">
+                        <input type="hidden" name="existing_image" id="existingImage">
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Vehicle Name</label>
+                                <input id="editName" name="name" type="text"
+                                    class="form-control border-0 bg-light py-3 rounded-4"
+                                    placeholder="e.g., Kawasaki Ninja 400" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Brand</label>
+                                <input id="editBrand" name="brand" type="text"
+                                    class="form-control border-0 bg-light py-3 rounded-4" placeholder="e.g., Kawasaki"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Category</label>
+                                <select id="editCategory" name="category"
+                                    class="form-select border-0 bg-light py-3 rounded-4" required>
+                                    <% categories.forEach(cat => { %>
+                                        <option value="<%= cat.slug %>"><%= cat.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">City</label>
+                                <select id="editCity" name="city" class="form-select border-0 bg-light py-3 rounded-4" required>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Vehicle Type</label>
+                                <input id="editType" name="type" type="text"
+                                    class="form-control border-0 bg-light py-3 rounded-4" placeholder="e.g., Sport Bike"
+                                    required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Transmission</label>
+                                <select id="editTransmission" name="transmission"
+                                    class="form-select border-0 bg-light py-3 rounded-4" required>
+                                    <option value="Manual">Manual</option>
+                                    <option value="Automatic">Automatic</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Price / Day</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0 bg-light rounded-start-4">₹</span>
+                                    <input id="editPrice" name="price_per_day" type="number" step="0.01"
+                                        class="form-control border-0 bg-light py-3 rounded-end-4" placeholder="0.00"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Hourly Rate</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-0 bg-light rounded-start-4">₹</span>
+                                    <input id="editHourly" name="hourly_rate" type="number" step="0.01"
+                                        class="form-control border-0 bg-light py-3 rounded-end-4" placeholder="0.00"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                            <select id="editStatus" name="status" class="form-select border-0 bg-light py-3 rounded-4">
+                                <option value="available">Available</option>
+                                <option value="booked">Booked</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="blocked">Blocked</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Current Image</label>
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <img id="editImagePreview" src="" alt="Current" class="rounded-3" width="80" height="60"
+                                    style="object-fit: cover;">
+                                <span class="small text-muted" id="editImageText">No image</span>
+                            </div>
+                            <label class="form-label small fw-bold text-muted text-uppercase">Change Image</label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Option 1: Upload New Image File</label>
+                                    <input name="image" type="file" accept="image/*"
+                                        class="form-control border-0 bg-light py-3 rounded-4" id="editImageFile">
+                                    <small class="text-muted">Choose a new image file</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small text-muted">Option 2: New Image URL</label>
+                                    <input name="image_url" type="url"
+                                        class="form-control border-0 bg-light py-3 rounded-4" id="editImageUrl"
+                                        placeholder="https://example.com/image.jpg">
+                                    <small class="text-muted">Paste a direct link to a new image</small>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Note: If both options are provided, the uploaded file will be
+                                    used.</small>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Features (JSON
+                                    Array)</label>
+                                <textarea id="editFeatures" name="features"
+                                    class="form-control border-0 bg-light py-3 rounded-4" rows="2"
+                                    placeholder='["Feature 1", "Feature 2"]'></textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold text-muted text-uppercase">Specs (JSON
+                                    Object)</label>
+                                <textarea id="editSpecs" name="specs"
+                                    class="form-control border-0 bg-light py-3 rounded-4" rows="2"
+                                    placeholder='{"Key": "Value"}'></textarea>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted text-uppercase">Description</label>
+                            <textarea id="editDescription" name="description"
+                                class="form-control border-0 bg-light py-3 rounded-4" rows="3"
+                                placeholder="Brief details about the vehicle..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-lg">Save
+                            Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const editModal = new bootstrap.Modal(document.getElementById('editVehicleModal'));
+
+            document.querySelectorAll('.editVehicleBtn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const name = btn.dataset.name;
+                    const brand = btn.dataset.brand;
+                    const category = btn.dataset.category;
+                    const city = btn.dataset.city;
+                    const type = btn.dataset.type;
+                    const transmission = btn.dataset.transmission;
+                    const price = btn.dataset.price;
+                    const hourly = btn.dataset.hourly;
+                    const description = btn.dataset.description;
+                    const status = btn.dataset.status;
+                    const image = btn.dataset.image;
+                    const features = btn.dataset.features;
+                    const specs = btn.dataset.specs;
+
+                    document.getElementById('editVehicleForm').action = `/admin/vehicles/${id}/update`;
+                    document.getElementById('editName').value = name;
+                    document.getElementById('editBrand').value = brand || '';
+                    document.getElementById('editCategory').value = category;
+                    document.getElementById('editCity').value = city || 'Pune';
+                    document.getElementById('editType').value = type;
+                    document.getElementById('editTransmission').value = transmission || 'Manual';
+                    document.getElementById('editPrice').value = price;
+                    document.getElementById('editHourly').value = hourly || '';
+                    document.getElementById('editDescription').value = description;
+                    document.getElementById('editStatus').value = status;
+                    document.getElementById('existingImage').value = image || '';
+                    document.getElementById('editFeatures').value = features || '';
+                    document.getElementById('editSpecs').value = specs || '';
+
+                    const imagePreview = document.getElementById('editImagePreview');
+                    const imageText = document.getElementById('editImageText');
+                    if (image) {
+                        imagePreview.src = image;
+                        imageText.textContent = image.split('/').pop();
+                    } else {
+                        imagePreview.src = 'https://via.placeholder.com/80x60?text=No+Image';
+                        imageText.textContent = 'No image uploaded';
+                    }
+
+                    editModal.show();
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
+

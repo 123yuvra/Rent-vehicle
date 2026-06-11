@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions - Rental Bike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .page-header-banner {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8));
+            padding: 120px 0 80px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <%- include('../partials/header') %>
+
+        <section class="page-header-banner">
+            <div class="container">
+                <h1 class="display-5 fw-bold mb-3 text-white">Terms & Conditions</h1>
+                <p class="lead text-white-50 mx-auto" style="max-width: 700px;">Please review the terms that govern your use of Rental Bike services.</p>
+            </div>
+        </section>
+
+        <div class="container py-5 mt-3">
+            <div class="bg-white rounded shadow-sm p-4 p-md-5">
+                <h4 class="fw-bold mb-3">1. Eligibility and Account Use</h4>
+                <p class="text-muted">You must provide accurate details and valid documents while booking. You are responsible for all activities performed through your account.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">2. Booking and Rental Rules</h4>
+                <p class="text-muted">Bookings are confirmed based on vehicle availability and document verification. Vehicle pickup and return must follow the agreed dates and location instructions.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">3. User Responsibilities</h4>
+                <p class="text-muted">You must follow traffic laws, use safety gear, and return the vehicle in reasonable condition. Any damage, fines, or violations during the rental period are your responsibility.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">4. Charges and Penalties</h4>
+                <p class="text-muted">Rental fees, taxes, and additional service charges are shown during booking. Late returns, damage, or policy violations may attract extra charges.</p>
+
+                <h4 class="fw-bold mb-3 mt-4">5. Service Changes</h4>
+                <p class="text-muted mb-0">Rental Bike may update these terms to comply with legal or operational requirements. Continued use of the platform implies acceptance of revised terms.</p>
+            </div>
+        </div>
+
+        <%- include('../partials/footer') %>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="/assets/js/data.js"></script>
+            <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

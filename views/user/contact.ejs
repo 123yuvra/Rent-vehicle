@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Rental Bike</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .page-header-banner {
+            background: linear-gradient(rgba(44, 62, 80, 0.7), rgba(44, 62, 80, 0.7)), url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            padding: 120px 0 80px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <%- include('../partials/header', { page: 'contact' }) %>
+
+        <!-- Page Header Banner -->
+        <section class="page-header-banner">
+            <div class="container">
+                <h1 class="display-3 fw-bold mb-3 text-white">Contact Us</h1>
+                <p class="lead text-white-50 mx-auto" style="max-width: 600px;">Have a question or need assistance? Our
+                    team is always here to help you get on the road.</p>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container py-5 mt-4">
+
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Get In Touch</h2>
+                <div class="mx-auto bg-primary-custom mb-3" style="width: 50px; height: 3px;"></div>
+                <p class="text-muted">We're here to help and answer any questions you might have.</p>
+            </div>
+
+            <div class="row g-5">
+                <!-- Contact Info -->
+                <div class="col-lg-5">
+                    <div class="bg-secondary-custom text-white p-5 rounded h-100 shadow-lg">
+                        <h3 class="fw-bold mb-4 text-white">Contact Information</h3>
+
+                        <div class="d-flex mb-4 align-items-start">
+                            <i class="fas fa-map-marker-alt fs-3 text-primary-custom me-3 mt-1"></i>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-white">Our Office</h5>
+                                <p class="mb-0 opacity-75">123 Mobility Lane, Tech Park<br>Pune, Maharashtra 411001,
+                                    India</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-4 align-items-start">
+                            <i class="fas fa-phone-alt fs-3 text-primary-custom me-3 mt-1"></i>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-white">24/7 Support</h5>
+                                <p class="mb-0 opacity-75">+91 1800-123-4567</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex mb-5 align-items-start">
+                            <i class="fas fa-envelope fs-3 text-primary-custom me-3 mt-1"></i>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-white">Email Us</h5>
+                                <p class="mb-0 opacity-75">support@rentalbike.in</p>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 text-white">Follow Us</h5>
+                        <div class="social-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="col-lg-7">
+                    <div class="bg-white p-5 rounded shadow-sm">
+                        <h3 class="fw-bold mb-4">Send us a Message</h3>
+
+                        <% if (sent === 'success') { %>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Message sent!</strong> Thank you for reaching out. We'll get back to you shortly.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <% } else if (sent === 'error') { %>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Oops!</strong> Something went wrong. Please fill all required fields and try again.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <% } %>
+
+                        <form action="/contact" method="POST">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="full_name" class="form-control bg-light border-0"
+                                        value="<%= user ? user.full_name : '' %>" placeholder="Your full name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control bg-light border-0"
+                                        value="<%= user ? user.email : '' %>" placeholder="john@example.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Phone Number</label>
+                                    <input type="tel" name="phone" class="form-control bg-light border-0"
+                                        value="<%= user ? user.phone : '' %>" placeholder="+91 XXXXX XXXXX">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Subject <span class="text-danger">*</span></label>
+                                    <input type="text" name="subject" class="form-control bg-light border-0"
+                                        placeholder="How can we help?" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold">Message <span class="text-danger">*</span></label>
+                                    <textarea name="message" class="form-control bg-light border-0" rows="5"
+                                        placeholder="Write your message here..." required></textarea>
+                                </div>
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary-custom px-5 py-2">
+                                        <i class="fas fa-paper-plane me-2"></i>Send Message
+                                    </button>
+                                    <% if (user) { %>
+                                        <p class="small text-muted mt-3 mb-0">Admin replies will appear in your dashboard notifications.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Embedded Map -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded overflow-hidden">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.333060592931!2d73.81156681436848!3d18.51381397421884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc2bfb0b1000001%3A0xe5a36ebd77eeb0c1!2sPune%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1683266838385!5m2!1sen!2sin"
+                            width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <%- include('../partials/footer') %>
+
+            <!-- Scripts -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="/assets/js/data.js"></script>
+            <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

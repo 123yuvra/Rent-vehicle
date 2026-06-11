@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newsletter Management | Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Newsletter Subscribers</h2>
+                    <p class="text-muted mb-0">Manage your audience and mailing list.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary shadow-sm px-4 rounded-pill" data-bs-toggle="modal" data-bs-target="#composeModal">
+                    <i class="fas fa-paper-plane me-2"></i> Compose Newsletter
+                </button>
+            </div>
+        </header>
+
+        <% if (typeof query !== 'undefined') { %>
+            <% if (query.delete === 'success') { %>
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4">
+                    Subscriber deleted successfully.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+            <% if (query.toggle === 'success') { %>
+                <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm mb-4">
+                    Subscriber status updated.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+            <% if (query.send === 'success') { %>
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4">
+                    Newsletter has been sent to all active subscribers.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+            <% if (query.send === 'error') { %>
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4">
+                    Failed to send newsletter. Please check SMTP settings.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+        <% } %>
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-header bg-transparent border-0 p-4">
+                <h5 class="fw-bold mb-0">All Subscribers (<%= subscribers.length %>)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Email Address</th>
+                            <th>Subscribed On</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(subscribers && subscribers.length > 0) { %>
+                            <% subscribers.forEach(sub => { %>
+                                <tr>
+                                    <td class="fw-bold">
+                                        <%= sub.email %>
+                                    </td>
+                                    <td class="small text-muted">
+                                        <%= new Date(sub.subscribed_at).toLocaleString() %>
+                                    </td>
+                                    <td>
+                                        <span class="badge <%= sub.is_active ? 'bg-success-light text-success' : 'bg-danger-light text-danger' %> px-3 py-2 rounded-pill small">
+                                            <%= sub.is_active ? 'Active' : 'Inactive' %>
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <form action="/admin/newsletter/<%= sub.id %>/toggle" method="POST">
+                                                <button type="submit" class="btn btn-light btn-sm rounded-pill px-3" title="<%= sub.is_active ? 'Deactivate' : 'Activate' %>">
+                                                    <i class="fas <%= sub.is_active ? 'fa-user-slash' : 'fa-user-check' %>"></i>
+                                                </button>
+                                            </form>
+                                            <form action="/admin/newsletter/<%= sub.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this subscriber?')">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="text-muted mb-3">
+                                        <i class="fas fa-paper-plane fa-3x opacity-25"></i>
+                                    </div>
+                                    <h6 class="fw-bold">No subscribers yet</h6>
+                                    <p class="text-muted small">Your newsletter audience will appear here.</p>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Compose Modal -->
+    <div class="modal fade" id="composeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 p-4 pb-0">
+                    <h5 class="fw-bold mb-0">Compose Newsletter</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/admin/newsletter/send" method="POST">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Subject</label>
+                            <input type="text" name="subject" class="form-control rounded-3" placeholder="Enter email subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Content (HTML allowed)</label>
+                            <textarea name="content" class="form-control rounded-3" rows="10" placeholder="Write your newsletter content here..." required></textarea>
+                        </div>
+                        <div class="alert alert-info py-2 small border-0">
+                            <i class="fas fa-info-circle me-2"></i> This will be sent to <strong><%= subscribers.filter(s => s.is_active).length %></strong> active subscribers.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                            <i class="fas fa-paper-plane me-2"></i> Send Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+</body>
+
+</html>

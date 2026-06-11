@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Management | Rental Bike</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Admin Management</h2>
+                    <p class="text-muted mb-0">View and manage administrative staff accounts.</p>
+                </div>
+            </div>
+            <a href="/admin/add-admin" class="btn btn-primary shadow-lg px-4">
+                <i class="fas fa-plus me-2"></i> Add New Admin
+            </a>
+        </header>
+
+        <% if (status === 'created') { %>
+            <div class="alert alert-success border-0 shadow-sm">New admin account created successfully.</div>
+        <% } else if (status === 'deleted') { %>
+            <div class="alert alert-success border-0 shadow-sm">Admin account deleted successfully.</div>
+        <% } else if (status === 'delete-self-error') { %>
+            <div class="alert alert-warning border-0 shadow-sm">You cannot delete your own account.</div>
+        <% } else if (status === 'last-admin-error') { %>
+            <div class="alert alert-danger border-0 shadow-sm">Cannot delete the last remaining admin account.</div>
+        <% } else if (status === 'error') { %>
+            <div class="alert alert-danger border-0 shadow-sm">An error occurred. Please try again.</div>
+        <% } %>
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Admin User</th>
+                            <th>Email Address</th>
+                            <th>Joined Date</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(admins && admins.length > 0) { %>
+                            <% admins.forEach(admin => { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary-light text-primary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user-shield"></i>
+                                            </div>
+                                            <div>
+                                                <p class="fw-bold mb-0"><%= admin.username %></p>
+                                                <p class="x-small text-muted mb-0">ID: #<%= admin.id %></p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><%= admin.email %></td>
+                                    <td><%= new Date(admin.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></td>
+                                    <td class="text-end">
+                                        <% if (admin.id !== locals.admin?.id) { %>
+                                            <form action="/admin/delete-admin/<%= admin.id %>" method="POST" onsubmit="return confirm('Are you sure you want to delete this admin? This action cannot be undone.')" class="d-inline">
+                                                <button type="submit" class="btn btn-light btn-sm text-danger rounded-pill px-3">
+                                                    <i class="fas fa-trash-alt me-1"></i> Delete
+                                                </button>
+                                            </form>
+                                        <% } else { %>
+                                            <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill small">Current User</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="py-4">
+                                        <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No admin accounts found in the database.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+</body>
+
+</html>
+

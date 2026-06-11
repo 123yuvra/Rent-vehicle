@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking & KYC - Rental Bike</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .step.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 0 5px rgba(243, 156, 18, 0.2);
+        }
+
+        .step-line {
+            flex-grow: 1;
+            height: 3px;
+            background: #e9ecef;
+            margin: 0 -10px;
+            z-index: 1;
+            max-width: 100px;
+        }
+
+
+    </style>
+</head>
+
+<body class="bg-light pt-5">
+    <%- include('../partials/header', { page: 'booking' }) %>
+    
+
+        <div class="container py-5 mt-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Complete Your Booking</h2>
+                <p class="text-muted">Just a few steps away from your ride.</p>
+            </div>
+
+            <form id="booking-form" method="POST" action="/booking" enctype="multipart/form-data">
+                <input type="hidden" name="vehicle_id" value="<%= vehicle ? vehicle.id : '' %>">
+                <input type="hidden" name="pickup_date" id="form-pickup-date">
+                <input type="hidden" name="return_date" id="form-return-date">
+                <input type="hidden" name="base_amount" id="form-base-amount" value="0">
+                <input type="hidden" name="tax_amount" id="form-tax-amount" value="0">
+                <input type="hidden" name="total_amount" id="form-total-amount" value="0">
+                <input type="hidden" name="payment_method" id="field-payment-method" value="pickup_cash">
+                <input type="hidden" name="razorpay_order_id" id="field-rzp-order" value="">
+                <input type="hidden" name="razorpay_payment_id" id="field-rzp-pay" value="">
+                <input type="hidden" name="razorpay_signature" id="field-rzp-sig" value="">
+                <div class="row g-5">
+                    <!-- Left: Form Steps -->
+                    <div class="col-lg-8">
+                        <!-- Step Indicators -->
+                        <div class="step-indicator">
+                            <div class="step active">1</div>
+                            <div class="step-line"></div>
+                            <div class="step">2</div>
+                            <div class="step-line"></div>
+                            <div class="step">3</div>
+                            <div class="step-line"></div>
+                            <div class="step">4</div>
+                        </div>
+
+                        <!-- Step 1: User Details -->
+                        <div class="card premium-card mb-4">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                <h5 class="fw-bold mb-0 text-secondary-custom"><i
+                                        class="fas fa-user-circle me-2 text-primary-custom"></i>1. Personal Details</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Full Name</label>
+                                        <input type="text" name="name" class="form-control"
+                                            placeholder="Enter Full Name" value="<%= user ? user.full_name : '' %>"
+                                            required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Email Address</label>
+                                        <input type="email" name="email" class="form-control"
+                                            placeholder="name@example.com" value="<%= user ? user.email : '' %>"
+                                            required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Phone Number</label>
+                                        <input type="tel" name="phone" class="form-control" placeholder="+91 0000000000"
+                                            value="<%= user ? user.phone : '' %>" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold">Emergency Contact</label>
+                                        <input type="tel" name="emergency_contact" class="form-control"
+                                            placeholder="Friend/Family Number" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: KYC & Documents -->
+                        <div class="card premium-card mb-4">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                <h5 class="fw-bold mb-0 text-secondary-custom"><i
+                                        class="fas fa-id-card me-2 text-primary-custom"></i>2. Upload Documents</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="alert alert-warning small bg-warning bg-opacity-10 border-warning border-opacity-25"
+                                    role="alert">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Documents must be clear and
+                                    readable to
+                                    ensure fast approval.
+                                </div>
+                                <div class="row g-4 mt-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold d-block">Driving License (Front)</label>
+                                        <div class="input-group">
+                                            <input type="file" name="dl_front" class="form-control" id="dl-front"
+                                                <%=user && user.dl_front ? '' : 'required' %>
+                                            accept="image/jpeg, image/png, application/pdf">
+                                        </div>
+                                        <% if (user && user.dl_front) { %>
+                                            <small class="text-success d-block mt-1"><i
+                                                    class="fas fa-check-circle me-1"></i> Document already on file.
+                                                Upload new to replace.</small>
+                                            <% } else { %>
+                                                <small class="text-muted d-block mt-1">Max size: 5MB</small>
+                                                <% } %>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold d-block">Driving License (Back)</label>
+                                        <div class="input-group">
+                                            <input type="file" name="dl_back" class="form-control" id="dl-back" <%=user
+                                                && user.dl_back ? '' : 'required' %>
+                                            accept="image/jpeg, image/png, application/pdf">
+                                        </div>
+                                        <% if (user && user.dl_back) { %>
+                                            <small class="text-success d-block mt-1"><i
+                                                    class="fas fa-check-circle me-1"></i> Document already on file.
+                                                Upload new to replace.</small>
+                                            <% } else { %>
+                                                <small class="text-muted d-block mt-1">Max size: 5MB</small>
+                                                <% } %>
+                                    </div>
+                                    <div class="col-12 border-top pt-3 mt-4">
+                                        <label class="form-label small fw-bold d-block">Aadhar / Government ID
+                                            Proof</label>
+                                        <div class="input-group">
+                                            <input type="file" name="id_proof" class="form-control" id="id-proof"
+                                                <%=user && user.aadhar_card ? '' : 'required' %>
+                                            accept="image/jpeg, image/png, application/pdf">
+                                        </div>
+                                        <% if (user && user.aadhar_card) { %>
+                                            <small class="text-success d-block mt-1"><i
+                                                    class="fas fa-check-circle me-1"></i> Document already on file.
+                                                Upload new to replace.</small>
+                                            <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Add-ons -->
+                        <div class="card premium-card mb-4">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                <h5 class="fw-bold mb-0 text-secondary-custom"><i
+                                        class="fas fa-plus-circle me-2 text-primary-custom"></i>3. Extra Add-ons</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div id="addons-container" class="row gx-3">
+                                    <!-- Populated dynamically by main.js -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Payment Method -->
+                        <div class="card premium-card mb-4">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                <h5 class="fw-bold mb-0 text-secondary-custom"><i
+                                        class="fas fa-credit-card me-2 text-primary-custom"></i>4. Payment Method</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="payment-option-card p-3 border rounded text-center cursor-pointer active" data-method="pickup_cash" data-pay-card>
+                                            <input type="radio" name="pay-method" value="pickup_cash" class="d-none" checked>
+                                            <i class="fas fa-hand-holding-usd fa-2x mb-2 text-primary-custom"></i>
+                                            <h6 class="fw-bold mb-1">Pay at Pickup</h6>
+                                            <p class="small text-muted mb-0">Pay when you collect the vehicle</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="payment-option-card p-3 border rounded text-center cursor-pointer <%= !razorpayConfigured ? 'disabled grayscale opacity-50' : '' %>" data-method="razorpay" data-pay-card>
+                                            <input type="radio" name="pay-method" value="razorpay" class="d-none" <%= !razorpayConfigured ? 'disabled' : '' %>>
+                                            <i class="fas fa-globe fa-2x mb-2 text-primary-custom"></i>
+                                            <h6 class="fw-bold mb-1">Online Payment</h6>
+                                            <p class="small text-muted mb-0">Pay now via UPI, Card, NetBanking</p>
+                                            <% if (!razorpayConfigured) { %>
+                                                <small class="text-danger d-block mt-1">Currently Unavailable</small>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right: Booking Summary -->
+                    <div class="col-lg-4">
+                        <div class="card premium-card sticky-top border-0 bg-white shadow-sm" style="top: 100px;">
+                            <div class="card-header bg-primary-custom text-white py-3">
+                                <h5 class="mb-0 fw-bold">Booking Summary</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-1" id="bs-vehicle-name">Vehicle Name</h5>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span id="bs-brand" class="text-muted small">Brand</span>
+                                    <span id="bs-status" class="badge bg-success small">AVAILABLE</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                                    <span id="bs-type" class="text-muted small">Type</span>
+                                    <div class="text-end">
+                                        <div id="bs-rate" class="fw-bold small">₹0 / day</div>
+                                        <div id="bs-hourly-rate" class="text-muted x-small">₹0 / hr</div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2 small text-muted">
+                                    <span>Pickup</span>
+                                    <span class="fw-bold text-dark" id="bs-pickup-date">--</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 small text-muted border-bottom pb-3">
+                                    <span>Drop-off</span>
+                                    <span class="fw-bold text-dark" id="bs-return-date">--</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Base Fare</span>
+                                    <span id="bs-base-fare">₹0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Add-ons</span>
+                                    <span id="bs-addons">₹0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Taxes & Fees (10%)</span>
+                                    <span id="bs-taxes">₹0</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 text-success">
+                                    <span>Refundable Deposit <i class="fas fa-info-circle small"
+                                            title="Refunded 2-4 hrs after ride end"></i></span>
+                                    <span>₹1000</span>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <span class="fw-bold fs-5">Total Pay</span>
+                                    <span class="fw-bold fs-4 text-primary-custom" id="bs-total">₹0</span>
+                                </div>
+
+                                <div class="form-check mb-4 small">
+                                    <input class="form-check-input" type="checkbox" id="flexCheckDefault" required>
+                                    <label class="form-check-label text-muted" for="flexCheckDefault">
+                                        I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Cancellation
+                                            Policy</a>.
+                                    </label>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    id="booking-submit-btn"
+                                    class="btn btn-primary-custom w-100 py-3 fs-5 fw-bold shadow-sm"
+                                    data-default-text="Book Now"
+                                    data-loading-text="Processing...">
+                                    <span class="submit-label">Book Now</span>
+                                    <span class="submit-spinner spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                                <p class="text-center text-muted small mt-3 mb-0"><i
+                                        class="fas fa-lock text-success me-1"></i> SSL Secured Checkout</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right: Booking Summary end-->
+
+                </div>
+            </form>
+        </div>
+
+        <!-- Payment Modal -->
+        <div class="modal fade" id="payment-modal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-primary-custom text-white border-0 py-3">
+                        <h5 class="modal-title fw-bold">Payment Confirmation</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-shield-alt fa-3x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Secure Online Payment</h5>
+                        <p class="text-muted mb-4" id="payment-config-hint">
+                            You will be redirected to Razorpay's secure checkout to complete your payment of <span class="fw-bold text-dark" id="modal-total-display">₹0</span>.
+                        </p>
+                        
+                        <div id="payment-modal-error" class="alert alert-danger d-none small"></div>
+                        
+                        <button type="button" id="payment-confirm-btn" class="btn btn-primary-custom w-100 py-3 fs-5 fw-bold shadow-sm">
+                            <span id="payment-confirm-label">Proceed to Pay</span>
+                            <span id="payment-confirm-spinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                        </button>
+                        
+                        <p class="text-center text-muted small mt-3 mb-0">
+                            <i class="fas fa-lock text-success me-1"></i> 256-bit SSL Encryption
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <%- include('../partials/footer') %>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script id="data-script" type="application/json">
+<%- JSON.stringify({ 
+    vehicle: vehicle, 
+    user: user, 
+    addons: addons || [], 
+    razorpayConfigured: !!razorpayConfigured, 
+    razorpayKeyId: razorpayKeyId || '' 
+}) %>
+</script>
+        <script src="/assets/js/data.js"></script>
+        <script>
+            // Pass database data to frontend JS
+            const data = JSON.parse(document.getElementById('data-script').textContent);
+            window.vehicleData = data.vehicle;
+            window.userData = data.user;
+            window.AddonsData = (data.addons || []).map(a => ({ 
+                id: a.id, 
+                name: a.name, 
+                price: a.price_per_day, 
+                icon: a.icon 
+            }));
+            window.__BOOKING_PAYMENT__ = {
+                razorpayEnabled: data.razorpayConfigured,
+                razorpayKeyId: data.razorpayKeyId
+            };
+        </script>
+        <script src="/assets/js/main.js"></script>
+</body>
+
+</html>
+<!-- when user complete the booking show admin and user information of booking vehicle details and user details and payment
+details in admin. and user see the booking details in user dashboard.  -->

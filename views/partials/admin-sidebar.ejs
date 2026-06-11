@@ -1,0 +1,162 @@
+<aside class="admin-sidebar">
+    <div class="mb-5 px-3">
+        <h4 class="fw-bold text-white mb-0">RENTAL BIKE</h4>
+        <span class="x-small text-muted text-uppercase tracking-wider">Administration</span>
+    </div>
+
+    <nav>
+        <div class="sidebar-section-label">Core</div>
+        <a href="/admin/dashboard" class="admin-link <%= page === 'dashboard' ? 'active' : '' %>">
+            <i class="fas fa-chart-pie"></i> Overview
+        </a>
+        <a href="/admin/bookings" class="admin-link <%= page === 'bookings' ? 'active' : '' %>">
+            <i class="fas fa-calendar-alt"></i> Bookings
+            <span id="badge-bookings" class="badge rounded-pill bg-danger ms-auto <%= sidebarStats.bookings > 0 ? '' : 'd-none' %>"><%= sidebarStats.bookings %></span>
+        </a>
+        <a href="/admin/vehicles" class="admin-link <%= page === 'vehicles' ? 'active' : '' %>">
+            <i class="fas fa-car"></i> Rent Vehicles
+        </a>
+        <a href="/admin/earnings" class="admin-link <%= page === 'earnings' ? 'active' : '' %>">
+            <i class="fas fa-wallet"></i> Earnings
+        </a>
+        <a href="/admin/invoices" class="admin-link <%= page === 'invoices' ? 'active' : '' %>">
+            <i class="fas fa-file-invoice"></i> Invoices
+        </a>
+
+        <div class="sidebar-section-label">Management</div>
+        <a href="/admin/users" class="admin-link <%= page === 'users' ? 'active' : '' %>">
+            <i class="fas fa-users"></i> User Base
+            <span id="badge-kyc" class="badge rounded-pill bg-warning text-dark ms-auto <%= sidebarStats.kyc > 0 ? '' : 'd-none' %>" title="Pending KYC Applications"><%= sidebarStats.kyc %></span>
+        </a>
+        <a href="/admin/partners" class="admin-link <%= page === 'partners' ? 'active' : '' %>">
+            <i class="fas fa-handshake"></i> Partners
+            <span id="badge-partners" class="badge rounded-pill bg-info text-dark ms-auto <%= sidebarStats.partners > 0 ? '' : 'd-none' %>" title="Pending Partner Applications"><%= sidebarStats.partners %></span>
+        </a>
+        <a href="/admin/messages" class="admin-link <%= page === 'messages' ? 'active' : '' %>">
+            <i class="fas fa-envelope-open-text"></i> Messages
+            <span id="badge-messages" class="badge rounded-pill bg-primary ms-auto <%= sidebarStats.messages > 0 ? '' : 'd-none' %>" title="Unread Messages"><%= sidebarStats.messages %></span>
+        </a>
+        <a href="/admin/reviews" class="admin-link <%= page === 'reviews' ? 'active' : '' %>">
+            <i class="fas fa-star"></i> Reviews
+        </a>
+
+        <div class="sidebar-section-label">System</div>
+        <a href="/admin/reports" class="admin-link <%= page === 'reports' ? 'active' : '' %>">
+            <i class="fas fa-file-invoice-dollar"></i> Reports
+        </a>
+        <a href="/admin/newsletter" class="admin-link <%= page === 'newsletter' ? 'active' : '' %>">
+            <i class="fas fa-paper-plane"></i> Newsletter
+        </a>
+        <a href="/admin/manage-admins" class="admin-link <%= page === 'admins' ? 'active' : '' %>">
+            <i class="fas fa-user-shield"></i> Admins
+        </a>
+        <a href="/admin/config" class="admin-link <%= page === 'settings' ? 'active' : '' %>">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+        
+        <hr class="opacity-10 my-4">
+        <a href="/admin/logout" class="admin-link text-danger">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+</aside>
+
+<!-- Socket.io for Admin -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const socket = io();
+        
+        socket.on('connect', () => {
+            // Join admin room
+            socket.emit('join_admin_room');
+        });
+        
+        socket.on('new_notification', function(data) {
+            showAdminToast(data.title, data.message, data.type);
+            
+            // Increment relevant sidebar badges
+            if (data.sourceType) {
+                let badgeId = '';
+                if (data.sourceType === 'booking' || data.sourceType === 'booking_cancel') badgeId = 'badge-bookings';
+                else if (data.sourceType === 'kyc' || data.sourceType === 'user_registration' || data.sourceType === 'kyc_upload') badgeId = 'badge-kyc';
+                else if (data.sourceType === 'partner' || data.sourceType === 'vehicle_approval' || data.sourceType === 'payout_request') badgeId = 'badge-partners';
+                else if (data.sourceType === 'contact' || data.sourceType === 'contact_reply') badgeId = 'badge-messages';
+
+                if (badgeId) {
+                    const badge = document.getElementById(badgeId);
+                    if (badge) {
+                        const count = parseInt(badge.textContent) || 0;
+                        badge.textContent = count + 1;
+                        badge.classList.remove('d-none');
+                    }
+                }
+            }
+        });
+
+        function showAdminToast(title, message, type = 'info') {
+            const toastContainer = document.getElementById('admin-toast-container');
+            if (!toastContainer) {
+                const container = document.createElement('div');
+                container.id = 'admin-toast-container';
+                container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                container.style.zIndex = '10000';
+                document.body.appendChild(container);
+            }
+            
+            const toastId = 'admin-toast-' + Date.now();
+            const bgClass = type === 'danger' ? 'bg-danger' : (type === 'success' ? 'bg-success' : (type === 'warning' ? 'bg-warning text-dark' : 'bg-primary'));
+            
+            const toastHtml = `
+                <div id="${toastId}" class="toast show align-items-center text-white ${bgClass} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <strong class="d-block">${title}</strong>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('admin-toast-container').insertAdjacentHTML('beforeend', toastHtml);
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const toastEl = document.getElementById(toastId);
+                if (toastEl) {
+                    toastEl.classList.remove('show');
+                    setTimeout(() => toastEl.remove(), 500);
+                }
+            }, 5000);
+        }
+    });
+</script>
+
+<style>
+.sidebar-section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    margin: 1.5rem 1rem 0.5rem;
+    font-weight: 700;
+}
+.admin-link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.8rem 1rem;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.admin-link i {
+    width: 20px;
+    margin-right: 10px;
+}
+.admin-link .badge {
+    font-size: 0.65rem;
+    padding: 0.25em 0.6em;
+    font-weight: 600;
+}
+</style>

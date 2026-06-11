@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Details - Rental Bike</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="bg-light pt-5">
+
+    <%- include('../partials/header', { transparent: false, page: 'fleet' }) %>
+
+        <div class="container py-5 mt-5" id="vehicle-details-container">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index" class="text-decoration-none text-muted">Home</a></li>
+                    <li class="breadcrumb-item"><a href="vehicles" class="text-decoration-none text-muted">Rent
+                            vehicle</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" id="vd-name-crumb">
+                        <%= vehicle.name %>
+                    </li>
+                </ol>
+            </nav>
+
+            <div class="row g-5">
+                <!-- Left: Gallery -->
+                <div class="col-lg-7">
+                    <!-- Atropos 3D CSS -->
+                    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/atropos@2.0.2/atropos.min.css" />
+                    <style>
+                        .my-atropos {
+                            width: 100%;
+                            height: auto;
+                        }
+
+                        .atropos-inner {
+                            border-radius: 20px;
+                            overflow: hidden;
+                            background: #f8f9fa;
+                        }
+
+                        .atropos-header {
+                            position: absolute;
+                            top: 20px;
+                            left: 20px;
+                            z-index: 10;
+                            pointer-events: none;
+                        }
+
+                        .atropos-badge {
+                            background: rgba(0, 0, 0, 0.6);
+                            color: white;
+                            padding: 6px 14px;
+                            border-radius: 30px;
+                            font-size: 11px;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 1px;
+                            backdrop-filter: blur(8px);
+                            border: 1px solid rgba(255, 255, 255, 0.1);
+                        }
+
+                        .vehicle-main-img {
+                            width: 100%;
+                            height: 480px;
+                            object-fit: contain;
+                            padding: 20px;
+                            transition: transform 0.3s ease;
+                        }
+
+                        @media (max-width: 768px) {
+                            .vehicle-main-img {
+                                height: 320px;
+                            }
+                        }
+                    </style>
+
+                    <div class="atropos my-atropos mb-4" id="vehicle-atropos">
+                        <div class="atropos-scale">
+                            <div class="atropos-rotate">
+                                <div class="atropos-inner">
+                                    <div class="atropos-header" data-atropos-offset="10">
+                                        <div class="atropos-badge"><i class="fas fa-cube me-1"></i> Interactive 3D View
+                                        </div>
+                                    </div>
+                                    <img id="vd-main-img" src="<%= vehicle.image_url %>" class="vehicle-main-img"
+                                        alt="<%= vehicle.name %>" data-atropos-offset="5">
+                                    <div class="atropos-highlight"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3 rounded shadow-sm mb-4">
+                        <div class="row g-2">
+                            <!-- Main image only as thumbnail for now -->
+                            <div class="col-3">
+                                <img src="<%= vehicle.image_url %>" class="img-fluid rounded thumbnail-img active">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description & Specs -->
+                    <div class="bg-white p-4 rounded shadow-sm mb-4">
+                        <h4 class="fw-bold mb-4">Technical Specifications</h4>
+                        <div class="row text-center text-md-start" id="vd-specs">
+                            <div class="col-6 mb-3"><strong>Category:</strong> <br><span class="text-muted">
+                                    <%= vehicle.category.toUpperCase() %>
+                                </span></div>
+                            <div class="col-6 mb-3"><strong>Type:</strong> <br><span class="text-muted text-capitalize">
+                                    <%= vehicle.type %>
+                                </span></div>
+                            <div class="col-6 mb-3"><strong>Transmission:</strong> <br><span class="text-muted">
+                                    <%= vehicle.transmission || 'Manual' %>
+                                </span></div>
+                            <% if(vehicle.specs) { try { const specs=JSON.parse(vehicle.specs);
+                                Object.keys(specs).forEach(key=> { %>
+                                <div class="col-6 mb-3"><strong>
+                                        <%= key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ' ) %>:
+                                    </strong> <br><span class="text-muted">
+                                        <%= specs[key] %>
+                                    </span></div>
+                                <% }); } catch(e) { %>
+                                    <div class="col-12 text-muted small">
+                                        <%= vehicle.specs %>
+                                    </div>
+                                    <% } } %>
+                        </div>
+                    </div>
+
+                    <!-- Included Features -->
+                    <div class="bg-white p-4 rounded shadow-sm">
+                        <h4 class="fw-bold mb-4">Key Features</h4>
+                        <ul class="list-unstyled row g-2" id="vd-features">
+                            <% if(vehicle.features) { try { const features=JSON.parse(vehicle.features);
+                                features.forEach(f=> { %>
+                                <li class="col-md-6 mb-2"><i class="fas fa-check-circle text-success me-2"></i>
+                                    <%= f %>
+                                </li>
+                                <% }); } catch(e) { vehicle.features.split(',').forEach(f=> { %>
+                                    <li class="col-md-6 mb-2"><i class="fas fa-check-circle text-success me-2"></i>
+                                        <%= f.trim() %>
+                                    </li>
+                                    <% }); } } else { %>
+                                        <li class="col-12 text-muted">No specific features listed.</li>
+                                        <% } %>
+                        </ul>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="bg-white p-4 rounded shadow-sm mt-4">
+                        <h4 class="fw-bold mb-4">About the Vehicle</h4>
+                        <p class="text-muted">
+                            <%= vehicle.description || 'No description provided.' %>
+                        </p>
+                    </div>
+
+                    <!-- Customer Reviews -->
+                    <div class="bg-white p-4 rounded shadow-sm mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="fw-bold mb-0">Customer Reviews</h4>
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-warning text-dark me-2">
+                                    <i class="fas fa-star me-1"></i><%= vehicle.rating || '0.0' %>
+                                </span>
+                                <span class="text-muted small">(<%= reviews.length %> Reviews)</span>
+                            </div>
+                        </div>
+
+                        <% if (reviews && reviews.length > 0) { %>
+                            <div class="review-list">
+                                <% reviews.forEach(review => { %>
+                                    <div class="review-item pb-4 mb-4 border-bottom">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-primary-custom text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-weight: bold;">
+                                                    <%= review.full_name.charAt(0).toUpperCase() %>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold small"><%= review.full_name %></div>
+                                                    <div class="text-warning x-small">
+                                                        <% for(let i=1; i<=5; i++) { %>
+                                                            <i class="fas fa-star <%= i <= Math.round(review.rating) ? '' : 'text-muted opacity-25' %>"></i>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-muted x-small">
+                                                <%= new Date(review.created_at).toLocaleDateString() %>
+                                            </div>
+                                        </div>
+                                        <p class="text-muted small mb-0"><%= review.review_text || 'No comments provided.' %></p>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4 text-muted">
+                                <i class="far fa-comment-dots fa-2x mb-2 opacity-25"></i>
+                                <p class="small">No reviews yet for this vehicle.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Right: Details & Booking Card -->
+                <div class="col-lg-5">
+                    <div class="bg-white p-4 rounded shadow-sm sticky-top" style="top: 100px;">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="text-uppercase text-muted small fw-bold tracking-wide" id="vd-brand">
+                                    <%= vehicle.brand || 'Premium' %>
+                                </span>
+                                <h2 class="fw-bold mb-0" id="vd-name">
+                                    <%= vehicle.name %>
+                                </h2>
+                            </div>
+                            <div class="text-end">
+                                <div class="d-inline-flex align-items-center bg-light text-dark px-2 py-1 rounded small border">
+                                    <i class="fas fa-star text-warning me-1"></i>
+                                    <% if (vehicle.rating > 0) { %>
+                                        <span class="fw-bold"><%= vehicle.rating %></span>
+                                    <% } else { %>
+                                        <span class="text-muted">New</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Pricing -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Daily Rate</span>
+                                <h3 class="text-primary-custom fw-bold mb-0" id="vd-daily-rate">₹<%=
+                                        vehicle.price_per_day %>
+                                </h3>
+                            </div>
+                            <% if(vehicle.hourly_rate) { %>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small">Hourly Rate (Min 5 hrs)</span>
+                                    <h5 class="text-dark fw-bold mb-0" id="vd-hourly-rate">₹<%= vehicle.hourly_rate %>
+                                    </h5>
+                                </div>
+                                <% } %>
+                        </div>
+
+                        <!-- Transparency Info -->
+                        <div class="alert alert-info bg-primary-custom bg-opacity-10 border-0 text-dark small mb-4">
+                            <i class="fas fa-info-circle text-primary-custom me-2"></i>
+                            A refundable security deposit of <strong>₹1,000</strong> is required at the time of pickup.
+                        </div>
+
+                        <!-- Pickup/Drop Details Form (Brief) -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label small text-muted fw-bold">Pickup Date</label>
+                                <input type="datetime-local" id="pickup_date_input" class="form-control bg-light"
+                                    value="<%= dateQuery && dateQuery.pickup_date ? dateQuery.pickup_date : '' %>">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small text-muted fw-bold">Drop-off Date</label>
+                                <input type="datetime-local" id="return_date_input" class="form-control bg-light"
+                                    value="<%= dateQuery && dateQuery.return_date ? dateQuery.return_date : '' %>">
+                            </div>
+                        </div>
+
+                        <div class="sticky-bottom-bar bg-white pt-3 border-top mt-4">
+                            <a href="/booking?vehicle_id=<%= vehicle.id %><%= dateQuery && dateQuery.pickup_date ? '&pickup_date=' + encodeURIComponent(dateQuery.pickup_date) : '' %><%= dateQuery && dateQuery.return_date ? '&return_date=' + encodeURIComponent(dateQuery.return_date) : '' %>"
+                                class="btn btn-primary-custom w-100 py-3 fs-5 fw-bold shadow-sm" id="vd-book-btn">
+                                <%= vehicle.status==='available' ? 'Proceed to Book' : 'Not Available' %>
+                            </a>
+                            <p class="text-center text-muted small mt-2 mb-0"><i
+                                    class="fas fa-shield-check me-1"></i>Secure booking & flexible cancellation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <%- include('../partials/footer') %>
+
+            <!-- Atropos 3D JS -->
+            <script src="https://cdn.jsdelivr.net/npm/atropos@2.0.2/atropos.min.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Initialize Atropos
+                    if (document.querySelector('#vehicle-atropos')) {
+                        Atropos({
+                            el: '#vehicle-atropos',
+                            activeOffset: 40,
+                            shadow: true,
+                            shadowOffset: 50,
+                            shadowScale: 0.9,
+                            highlight: true,
+                        });
+                    }
+
+                    // Date update script
+                    const pickupInput = document.getElementById('pickup_date_input');
+                    const returnInput = document.getElementById('return_date_input');
+                    const bookBtn = document.getElementById('vd-book-btn');
+
+                    if (pickupInput && returnInput && bookBtn) {
+                        const baseUrl = bookBtn.getAttribute('href');
+                        function updateLink() {
+                            let newUrl = baseUrl;
+                            if (pickupInput.value) {
+                                newUrl += `&pickup_date=${encodeURIComponent(pickupInput.value)}`;
+                            }
+                            if (returnInput.value) {
+                                newUrl += `&return_date=${encodeURIComponent(returnInput.value)}`;
+                            }
+                            bookBtn.setAttribute('href', newUrl);
+                        }
+                        pickupInput.addEventListener('change', updateLink);
+                        returnInput.addEventListener('change', updateLink);
+                        updateLink();
+                    }
+                });
+            </script>
+
+            <script src="/assets/js/main.js"></script>
+</body>
+
+</html>

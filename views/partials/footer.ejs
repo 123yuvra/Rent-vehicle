@@ -1,0 +1,191 @@
+<!-- Footer -->
+<footer class="footer-custom">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <h4 class="text-white fw-bold mb-3"><i class="fas fa-motorcycle me-2 text-primary-custom"></i>Rental
+                    Bike</h4>
+                <p class="pe-lg-4 mb-4">Your trusted partner for mobility. Explore the city on your terms with our
+                    premium collection of vehicles.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="/">Home</a></li>
+                    <li class="mb-2"><a href="/vehicles">Rent vehicle</a></li>
+                    <li class="mb-2"><a href="/about">About Us</a></li>
+                    <li class="mb-2"><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5>Policies</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="/terms">Terms & Conditions</a></li>
+                    <li class="mb-2"><a href="/privacy">Privacy Policy</a></li>
+                    <li class="mb-2"><a href="/cancellation">Cancellation Policy</a></li>
+                    <li class="mb-2"><a href="/faq">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4 col-md-4">
+                <h5>Newsletter Signup</h5>
+                <p class="mb-3">Subscribe to get special offers and updates.</p>
+                <% if (query && query.subscribe === 'success') { %>
+                    <p class="text-success small mb-2">Thanks for subscribing!</p>
+                <% } else if (query && query.subscribe === 'invalid') { %>
+                    <p class="text-warning small mb-2">Please enter a valid email address.</p>
+                <% } else if (query && query.subscribe === 'error') { %>
+                    <p class="text-danger small mb-2">Subscription failed. Please try again.</p>
+                <% } %>
+                <form class="d-flex" action="/subscribe" method="POST">
+                    <input type="email" name="email" class="form-control me-2" placeholder="Your Email Address" required>
+                    <button class="btn btn-primary-custom" type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <hr class="mt-5 mb-4 border-light opacity-25">
+        <div class="row">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="mb-0">&copy; 2026 Rental Bike. All Rights Reserved.</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                <i class="fab fa-cc-visa fs-4 me-2"></i>
+                <i class="fab fa-cc-mastercard fs-4 me-2"></i>
+                <i class="fab fa-cc-paypal fs-4"></i>
+                <small class="footer-credit">@This website created by yuvraj pawar</small>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Footer Credit Responsive Styles -->
+<style>
+  /* Base style — fixed to bottom-right on all screens */
+  .footer-credit {
+    position: fixed;
+    bottom: 10px;
+    right: 12px;
+    color: #adb5bd;
+    opacity: 0.6;
+    font-size: 12px;
+    z-index: 9999;
+    pointer-events: none; /* so it doesn't block clicks */
+    white-space: nowrap;
+  }
+
+  /* Mobile (max 575px) */
+  @media (max-width: 575px) {
+    .footer-credit {
+      font-size: 10px;
+      bottom: 6px;
+      right: 8px;
+    }
+  }
+
+  /* Tablet (576px – 991px) */
+  @media (min-width: 576px) and (max-width: 991px) {
+    .footer-credit {
+      font-size: 11px;
+      bottom: 8px;
+      right: 10px;
+    }
+  }
+
+  /* Laptop (992px – 1279px) */
+  @media (min-width: 992px) and (max-width: 1279px) {
+    .footer-credit {
+      font-size: 12px;
+      bottom: 10px;
+      right: 12px;
+    }
+  }
+
+  /* Desktop (1280px and above) */
+  @media (min-width: 1280px) {
+    .footer-credit {
+      font-size: 13px;
+      bottom: 12px;
+      right: 16px;
+    }
+  }
+</style>
+<!-- Socket.io -->
+<script src="/socket.io/socket.io.js"></script>
+<div id="user-socket-meta" data-user-id="<%= user ? user.id : '' %>"></div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const socketMeta = document.getElementById('user-socket-meta');
+        const userId = socketMeta ? socketMeta.getAttribute('data-user-id') : null;
+
+        if (userId) {
+            const socket = io();
+            
+            // Join user-specific room
+            socket.emit('join_user_room', userId);
+            
+            socket.on('new_notification', function(data) {
+                showToast(data.title, data.message, data.type);
+                
+                // Update unread counts on the page in real-time
+                document.querySelectorAll('[data-unread-count]').forEach(el => {
+                    const currentCount = parseInt(el.textContent) || 0;
+                    el.textContent = currentCount + 1;
+                });
+
+                // Show notification dot/badge if it exists
+                document.querySelectorAll('[data-notification-badge]').forEach(el => {
+                    el.style.display = 'inline-block';
+                });
+
+                // Dispatch custom event for page-specific logic
+                window.dispatchEvent(new CustomEvent('new-notification', { detail: data }));
+            });
+        }
+
+        function showToast(title, message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            if (!toastContainer) {
+                const container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                container.style.zIndex = '10000';
+                document.body.appendChild(container);
+            }
+            
+            const toastId = 'toast-' + Date.now();
+            const bgClass = type === 'danger' ? 'bg-danger' : (type === 'success' ? 'bg-success' : (type === 'warning' ? 'bg-warning text-dark' : 'bg-primary'));
+            
+            const toastHtml = `
+                <div id="${toastId}" class="toast show align-items-center text-white ${bgClass} border-0 mb-2 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="backdrop-filter: blur(10px); background-color: rgba(var(--bs-${type === 'warning' ? 'warning' : (type === 'danger' ? 'danger' : (type === 'success' ? 'success' : 'primary'))}-rgb), 0.9);">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <strong class="d-block mb-1"><i class="fas fa-${type === 'success' ? 'check-circle' : (type === 'warning' ? 'exclamation-triangle' : (type === 'danger' ? 'exclamation-circle' : 'info-circle'))} me-2"></i>${title}</strong>
+                            <div class="small opacity-90">${message}</div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('toast-container').insertAdjacentHTML('beforeend', toastHtml);
+            
+            // Auto hide after 6 seconds
+            setTimeout(() => {
+                const toastEl = document.getElementById(toastId);
+                if (toastEl) {
+                    toastEl.classList.remove('show');
+                    setTimeout(() => toastEl.remove(), 500);
+                }
+            }, 6000);
+        }
+    });
+</script>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/main.js"></script>

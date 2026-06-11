@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Partner Vehicles | Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/admin-style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <main class="admin-main">
+        <header class="d-flex justify-content-between align-items-center mb-5">
+            <div class="d-flex align-items-center">
+                <button class="sidebar-toggler border-0 shadow-sm rounded-circle d-lg-none me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; background: white;" title="Toggle Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="fw-bold mb-1">Partner Vehicles</h2>
+                    <p class="text-muted mb-0">Approve or reject vehicles listed by partners.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+            <div class="table-responsive">
+                <table class="table admin-table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Partner</th>
+                            <th>Details</th>
+                            <th>Price/Day</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(vehicles && vehicles.length > 0) { %>
+                            <% vehicles.forEach(v => { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="<%= v.image_url || '/assets/images/default-car.jpg' %>" class="rounded-3 me-3" width="50" height="50" style="object-fit: cover;">
+                                            <div>
+                                                <p class="fw-bold mb-0"><%= v.brand %> <%= v.name %></p>
+                                                <span class="badge bg-light text-dark px-2 rounded-pill small"><%= v.category %></span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="fw-bold"><%= v.business_name %></span></td>
+                                    <td><small class="text-muted"><%= v.city %> | <%= v.transmission %></small></td>
+                                    <td class="fw-bold text-primary">₹<%= v.price_per_day %></td>
+                                    <td>
+                                        <div class="mb-1">
+                                            <span class="badge bg-<%= v.approval_status === 'approved' ? 'success' : (v.approval_status === 'rejected' ? 'danger' : 'warning') %>-light text-<%= v.approval_status === 'approved' ? 'success' : (v.approval_status === 'rejected' ? 'danger' : 'warning') %> px-3 py-2 rounded-pill small" title="Overall Approval Status">
+                                                V: <%= v.approval_status.toUpperCase() %>
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-<%= v.document_status === 'verified' ? 'primary' : (v.document_status === 'rejected' ? 'danger' : 'info') %>-light text-<%= v.document_status === 'verified' ? 'primary' : (v.document_status === 'rejected' ? 'danger' : 'info') %> px-3 py-2 rounded-pill small" title="Document Verification Status">
+                                                D: <%= v.document_status ? v.document_status.toUpperCase() : 'PENDING' %>
+                                            </span>
+                                        </div>
+                                        <% if (v.block_count > 0) { %>
+                                            <div class="mt-1">
+                                                <span class="badge bg-danger-light text-danger px-3 py-1 rounded-pill x-small" title="Partner has manually blocked some dates">
+                                                    <i class="fas fa-lock me-1"></i> BLOCKED
+                                                </span>
+                                            </div>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="/admin/partner-vehicles/<%= v.id %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="fas fa-eye me-1"></i> Review
+                                        </a>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center py-4">No partner vehicles found.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/admin-main.js"></script>
+</body>
+</html>
+
